@@ -1,0 +1,40 @@
+name: community
+type: typo3
+docroot: .Build/public
+php_version: "8.4"
+webserver_type: nginx-fpm
+router_http_port: "80"
+router_https_port: "443"
+xdebug_enabled: false
+additional_hostnames: []
+additional_fqdns: []
+database:
+  type: mysql
+  version: "8.0"
+mutagen_enabled: false
+use_dns_when_possible: true
+composer_version: "2"
+web_environment:
+  - PATH=/var/www/html/.Build/bin:$PATH
+  - TYPO3_SERVER_TYPE=apache
+  - TYPO3_CONTEXT=Development
+  - TYPO3_DB_DRIVER=mysqli
+  - TYPO3_DB_USERNAME=db
+  - TYPO3_DB_PASSWORD=db
+  - TYPO3_DB_HOST=db
+  - TYPO3_DB_DBNAME=db
+  - TYPO3_DB_PORT=3306
+  #
+  - TYPO3_SETUP_ADMIN_USERNAME=enter_your_username
+  - TYPO3_SETUP_ADMIN_EMAIL=enter_your_email
+  - TYPO3_SETUP_ADMIN_PASSWORD=enter_your_password
+  - TYPO3_PROJECT_NAME=Lex website
+nodejs_version: "lts"
+hooks:
+  pre-start:
+    - exec-host: ddev mutagen reset
+  post-start:
+    - exec: pwd
+    - exec: test -f .Build/public/FIRST_INSTALL && (composer install && chmod +x -R .Build/bin && typo3 setup --no-interaction && typo3 extension:setup && rm -vf .Build/public/FIRST_INSTALL) || echo 'TYPO3 already installed'
+    - exec: chmod +x -R .Build/bin
+    - exec-host: ddev status

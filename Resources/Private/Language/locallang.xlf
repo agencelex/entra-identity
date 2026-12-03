@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:lex_entra_identity/Resources/Private/Language/locallang.xlf" date="2026-05-30T14:29:36Z" product-name="lex_entra_identity">
+		<header/>
+		<body>
+			<trans-unit id="login.link" resname="login.link">
+				<source>Login with Microsoft Entra</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentity.div.title" resname="user_settings.lexEntraIdentity.div.title">
+				<source>Microsoft Entra</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityStatusBox.label" resname="user_settings.lexEntraIdentityStatusBox.label">
+				<source>Synchronization status</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityLink.label" resname="user_settings.lexEntraIdentityLink.label">
+				<source>Tie (first use)</source>
+			</trans-unit>
+			<trans-unit id="lexEntraIdentityLink.description" resname="lexEntraIdentityLink.description">
+				<source>Use this button to link your local TYPO3 account to your Microsoft Entra account so you can login using Entra next time</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityLink.buttonLabel" resname="user_settings.lexEntraIdentityLink.buttonLabel">
+				<source>Connect with Microsoft Entra</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityResync.label" resname="user_settings.lexEntraIdentityResync.label">
+				<source>Resynchronize</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityResync.buttonLabel" resname="user_settings.lexEntraIdentityResync.buttonLabel">
+				<source>Resynchronize / Change account</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityUnlink.label" resname="user_settings.lexEntraIdentityUnlink.label">
+				<source>Untie</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityUnlink.buttonLabel" resname="user_settings.lexEntraIdentityUnlink.buttonLabel">
+				<source>Unlink my Microsoft Entra account</source>
+			</trans-unit>
+			<trans-unit id="user_settings.lexEntraIdentityUnlink.confirmMessage" resname="user_settings.lexEntraIdentityUnlink.confirmMessage">
+				<source>Do you confirm the dissociation of your Microsoft Entra account? (you will still be able to log in with classic TYPO3)</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

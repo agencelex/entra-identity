@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="../.Build/vendor/phpunit/phpunit/phpunit.xsd"
+     bootstrap="UnitTestsBootstrap.php"
+     colors="true"
+     cacheDirectory=".phpunit.cache-functional"
+     failOnDeprecation="true"
+     failOnWarning="true"
+     requireCoverageMetadata="false">
+    <testsuites>
+        <testsuite name="Functional and adversarial tests">
+            <directory>../Tests/Functional</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <ini name="display_errors" value="1"/>
+        <ini name="memory_limit" value="256M"/>
+        <env name="TYPO3_CONTEXT" value="Testing"/>
+    </php>
+</phpunit>

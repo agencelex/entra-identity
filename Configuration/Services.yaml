@@ -1,0 +1,48 @@
+services:
+    _defaults:
+        # Calculate the required dependencies from type declarations of the constructor and inject methods.
+        autowire: true
+        # Automatically add symfony service tags based on implemented interfaces or base classes.
+        autoconfigure: true
+        public: false
+
+    Lex\Entra\Identity\:
+        resource: '../Classes/*'
+        exclude: '../Classes/{Domain/Model,Service/TYPO3/Dto,Session/FreshAuthenticationGrant.php}/'
+
+    # Put the current extension settings in memory so class can be used directly
+    extension_settings:
+        class: 'Lex\Entra\Identity\Configuration\AbstractExtensionSettings'
+        factory: [ '@Lex\Entra\Identity\Configuration\ExtensionSettingsFactory', 'make' ]
+
+    # Put the current oauth2 client provider settings in memory so class can be used directly
+    oauth2_client_provider_settings:
+        class: 'Lex\Entra\Identity\Configuration\Oauth2ClientProviderSettings'
+        factory: ['@extension_settings', 'getOauth2ClientProviderSettings']
+
+    # Definition of the "named" service to avoid overwriting Azure provider everywhere
+    microsoft_oauth2_client_provider:
+        class: 'TheNetworg\OAuth2\Client\Provider\Azure'
+        factory: [ '@Lex\Entra\Identity\Service\MicrosoftEntra\MicrosoftOauth2ClientProviderFactory', 'make' ]
+
+    # We target only classes that extend the base service
+    _instanceof:
+        Lex\Entra\Identity\Service\MicrosoftEntra\AbstractMicrosoftEntraService:
+            calls:
+                # Inject the specific argument expected by the constructor
+                # (Check the argument name in your constructor, here '$oauthProvider').
+                - [injectOauth2ClientProvider, ['@microsoft_oauth2_client_provider']]
+
+    # For type-hinted injection
+    Lex\Entra\Identity\Configuration\Backend\ExtensionSettings:
+        factory: [ '@Lex\Entra\Identity\Configuration\ExtensionSettingsFactory', 'make' ]
+        public: true
+
+    # For type-hinted injection
+    Lex\Entra\Identity\Configuration\Frontend\ExtensionSettings:
+        factory: [ '@Lex\Entra\Identity\Configuration\ExtensionSettingsFactory', 'make' ]
+        public: true
+
+
+    Lex\Entra\Identity\Service\TYPO3\Dto\Synchronization\NullSynchronizationExtension: ~
+    Lex\Entra\Identity\Service\TYPO3\Dto\Synchronization\SynchronizationExtension: '@Lex\Entra\Identity\Service\TYPO3\Dto\Synchronization\NullSynchronizationExtension'

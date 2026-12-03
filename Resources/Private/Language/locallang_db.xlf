@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:lex_entra_identity/Resources/Private/Language/locallang_db.xlf" date="2026-05-30T13:02:39Z" product-name="lex_entra_identity">
+		<header/>
+		<body>
+			<trans-unit id="tx_lex_entra_identity_identifier" resname="tx_lex_entra_identity_identifier">
+				<source>Microsoft Entra Identifier</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.identifier.formlabel" resname="tx_lex_entra_identity_identifier.be_users.identifier.formlabel">
+				<source>Microsoft Entra Identifier (OID)</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.identity.formlabel" resname="tx_lex_entra_identity_identifier.be_users.identity.formlabel">
+				<source>Microsoft Entra identity</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.linked_at.formlabel" resname="tx_lex_entra_identity_identifier.be_users.linked_at.formlabel">
+				<source>Linked at</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.last_sync_at.formlabel" resname="tx_lex_entra_identity_identifier.be_users.last_sync_at.formlabel">
+				<source>Last synchronization</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.last_sync_ok.formlabel" resname="tx_lex_entra_identity_identifier.be_users.last_sync_ok.formlabel">
+				<source>Last synchronization status</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.last_sync_message.formlabel" resname="tx_lex_entra_identity_identifier.be_users.last_sync_message.formlabel">
+				<source>Last synchronization message</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.last_roles.formlabel" resname="tx_lex_entra_identity_identifier.be_users.last_roles.formlabel">
+				<source>Latest observed AppRoles</source>
+			</trans-unit>
+			<trans-unit id="tx_lex_entra_identity_identifier.be_users.tabs.microsoft_entra.label" resname="tx_lex_entra_identity_identifier.be_users.tabs.microsoft_entra.label">
+				<source>Microsoft Entra</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

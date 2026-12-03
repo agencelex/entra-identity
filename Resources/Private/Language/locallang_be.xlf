@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:lex_entra_identity/Resources/Private/Language/locallang_be.xlf" date="2025-11-12T22:54:07Z" product-name="lex_entra_identity">
+		<header/>
+		<body>
+			<trans-unit id="settings.extension.accessToken" resname="settings.extension.accessToken">
+				<source>Access Token</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

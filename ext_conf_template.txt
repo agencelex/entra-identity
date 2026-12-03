@@ -1,0 +1,139 @@
+##############
+### Extension Manager/Repository config file for ext "lex_entra_identity".
+###
+### In the ext_conf_template.txt file configuration options for an extension can
+### be defined. They will be accessible in the TYPO3 backend from the Extension
+### Manager.
+###
+### There's a specific syntax to declare these options properly, which is similar
+### to the one used for TypoScript constants (see "Declaring constants for the
+### Constant editor" in "TypoScript Syntax and In-depth Study"). This syntax applies
+### to the comment line that should be placed just before the constant. Consider
+### the following example (taken from system extension "rsaauth"):
+### # cat=basic/enable; type=string; label=Path to the temporary directory:This directory will contain...
+### temporaryDirectory =
+###
+### First a category (cat) is defined ("basic") with the subcategory "enable".
+### Then a type is given ("string") and finally a label, which is itself split
+### (on the colon ":") into a title and a description (this should actually be a
+### localized string)
+###
+### The configuration tab displays all options from a single category. A selector
+### is available to switch between categories. Inside an option screen, options are
+### grouped by subcategory. At the bottom of the screenshot, the label – split between
+### header and description – is visible. Then comes the field itself, in this case
+### an input, because the option's type is "string".
+###
+### For more info, read the documentation : https://docs.typo3.org/m/typo3/reference-coreapi/12.4/en-us/ExtensionArchitecture/FileStructure/ExtConfTemplate.html
+### or refer to the extension stylesguide
+###
+##############
+
+
+###############
+### General ###
+###############
+
+
+###############
+### Backend ###
+###############
+backend {
+    # cat=backend/001/1; type=boolean; label=Enable LEX Identity & Access for the Backend
+    enable = 1
+
+    # cat=backend/010/10; type=boolean; label=Enable Microsoft Entra login for the Backend
+    enableLogin = 1
+
+    # cat=backend/015/15; type=boolean; label=Disable default login: Disable entirely the Username/Password login of TYPO3
+    disableDefaultLogin = 1
+
+    # cat=backend/020/20; type=boolean; label=Create local user data: Create a local user from the remote user record if that local user did not exists
+    createUserOnLogin = 0
+
+    # cat=backend/030/30; type=boolean; label=Update local User data: Update the local user record from the remote record after a successful authentication
+    updateUserOnLogin = 1
+
+    # cat=backend/080/80; type=boolean; label=Hide Unlink button to non-admins: Whether of not the button "Unlink" must be displayed in the user settings when the this user is not flagged as admin
+    hideUnlinkButtonToNonAdmins = true
+
+    # cat=backend/090/90; type=int; label=Logout cooldown: The length of time after logging out during which you are not automatically redirected to Microsoft to log in. In other words, this setting allows for a local logout during this period.
+    logoutCooldownInSeconds = 180
+
+    directorySync {
+        # cat=backend/200/200; type=boolean; label=Enable directory synchronization
+        enable = 0
+
+        # cat=backend/210/210; type=boolean; label=Create missing local users during directory synchronization
+        createMissingUsers = 0
+
+        # cat=backend/220/220; type=boolean; label=Update existing local users during directory synchronization
+        updateUsers = 1
+
+        # cat=backend/230/230; type=boolean; label=Allow disabling managed local users no longer assigned to the Entra application
+        disableMissingUsers = 0
+
+        # cat=backend/235/235; type=boolean; label=Allow disabling unlinked local users not present in Entra: Migration-only and destructive. Also requires --disable-unlinked and a protected break-glass account.
+        disableUnlinkedUsers = 0
+
+        # cat=backend/240/240; type=boolean; label=Reactivate users previously disabled by this synchronization when they become active and assigned again
+        reactivateManagedUsers = 1
+
+        # cat=backend/250/250; type=boolean; label=Allow an empty Entra assignment set: Dangerous. Keep disabled unless an application with zero assigned users is valid.
+        allowEmptyAssignmentSet = 0
+
+        # cat=backend/260/260; type=boolean; label=Include guest users assigned to the application
+        includeGuestUsers = 0
+
+        # cat=backend/270/270; type=string; label=Admin AppRole: Value from the claim roles that will be used to deduct whether the remote user must be flagged as TYPO3 admin. Example: typo3.admin
+        adminAppRole = typo3.admin
+
+        # cat=backend/280/280; type=boolean; label=Enforce admin role: Set be_users.admin=0 if remove user is nit flagged as admin. See adminAppRole
+        enforceAdminRole = 1
+
+        # cat=backend/290/290; type=string; label=Allowed AppRole prefix: Prefix of AppRole in LEX Identity & Access. Example: typo3.
+        appRolePrefix = typo3.
+
+        # cat=backend/300/300; type=string; label=Default local user language
+        defaultUserLanguage = default
+
+        # cat=backend/310/310; type=int; label=Maximum disable percentage per run
+        maximumDisablePercentage = 25
+
+        # cat=backend/320/320; type=int; label=Maximum disable count per run
+        maximumDisableCount = 50
+
+        # cat=backend/330/330; type=string; label=Protected backend user UIDs (CSV): Never disabled by this task
+        protectedUserUids =
+
+        # cat=backend/340/340; type=string; label=Protected backend usernames (CSV): Use for break-glass accounts
+        protectedUsernames =
+
+        # cat=backend/350/350; type=string; label=Notification recipients (CSV)
+        notificationRecipients =
+
+        # cat=backend/360/360; type=boolean; label=Also notify enabled TYPO3 backend administrators
+        notifyBackendAdministrators = 1
+
+        # cat=backend/370/370; type=boolean; label=Notify after every run instead of only issues/disables
+        notifyOnEveryRun = 0
+    }
+
+    oauth2ClientProvider {
+        class = TheNetworg\\OAuth2\\Client\\Provider\\Azure\\Azure
+        options {
+            urlAPI = https://graph.microsoft.com/v1.0/
+            defaultEndPointVersion = 2.0
+            //urlAuthorize = https://login.microsoftonline.com/$tenant/oauth2/v2.0/authorize
+            //urlAccessToken = https://login.microsoftonline.com/$tenant/oauth2/v2.0/token
+            //urlResourceOwnerDetails = https://graph.microsoft.com/oidc/userinfo
+            scopes {
+                0 = openid
+                1 = profile
+                2 = email
+                3 = User.Read
+            }
+        }
+    }
+
+}
