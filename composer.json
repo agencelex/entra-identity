@@ -66,7 +66,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "scripts": {
-        "analyse": "phpstan analyse -c phpstan.neon",
+        "analyse": "phpstan analyse -c phpstan.neon --memory-limit=1G",
         "test:php:functional": "phpunit -c Build/phpunit-functional.xml",
         "test:php:unit": "phpunit -c Build/phpunit-unit.xml"
     }

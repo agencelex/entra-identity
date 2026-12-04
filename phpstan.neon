@@ -4,13 +4,11 @@ parameters:
         - Classes
         - Tests
     tmpDir: .Build/phpstan-cache
-    reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - '#Trait .* is used zero times and is not analysed#'
+        # TYPO3 v13 only: StandaloneView was removed in v14 but is still required by LoginProviderInterface::render() in v13
         -
-            identifier: property.notFound
-            message: '#Access to an undefined property TYPO3\\CMS\\Core\\DataHandling\\DataHandler::\$admin\.#'
-        -
-            identifier: property.notFound
-            message: '#Access to an undefined property TYPO3\\CMS\\Core\\DataHandling\\DataHandler::\$bypassWorkspaceRestrictions\.#'
-        - '#.*TYPO3\\CMS\\Setup\\Event\\AddJavaScriptModulesEvent.*#'
+            identifier: class.notFound
+            message: '#TYPO3\\CMS\\Fluid\\View\\StandaloneView#'
+            path: Classes/LoginProvider/MicrosoftEntraLoginProvider.php
+            reportUnmatched: false

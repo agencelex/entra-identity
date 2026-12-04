@@ -25,8 +25,6 @@ final readonly class MicrosoftEntraLoginProvider implements LoginProviderInterfa
 
     /**
      * Required by LoginProviderInterface in TYPO3 v13 (never called if modifyView exists)
-     *
-     * @phpstan-ignore class.notFound
      */
     public function render(StandaloneView $view, PageRenderer $pageRenderer, LoginController $loginController): void
     {
