@@ -24,6 +24,16 @@ final readonly class MicrosoftEntraLoginProvider implements LoginProviderInterfa
     ) {}
 
     /**
+     * Required by LoginProviderInterface in TYPO3 v13 (never called if modifyView exists)
+     *
+     * @phpstan-ignore class.notFound
+     */
+    public function render(StandaloneView $view, PageRenderer $pageRenderer, LoginController $loginController): void
+    {
+        throw new \RuntimeException('Method render() is deprecated and replaced by modifyView() in TYPO3 v13.3+.', 1724768908);
+    }
+
+    /**
      * Interface to render the backend login view.
      * See UsernamePasswordLoginProvider on how this can be used.
      *
