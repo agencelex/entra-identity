@@ -4,6 +4,8 @@
 *.cache-functional
 Build/testing-docker/.env
 composer.lock
+composer.local.json
+composer.local.lock
 
 Tests/Packages/
 config/

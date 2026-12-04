@@ -18,35 +18,30 @@
     "support": {
         "issues": "https://www.agencelex.com/"
     },
-    "repositories": {
-        "local-extensions": {
-            "type": "path",
-            "url": "packages/*"
-        },
-        "composer": {
-            "type": "composer",
-            "url": "https://composer.typo3.org/"
-        }
-    },
     "require": {
         "php": "^8.3",
         "illuminate/collections": "^12.69",
         "thenetworg/oauth2-azure": "^v2.2",
         "typo3/cms-backend": "^13.4 || ^14.3",
         "typo3/cms-core": "^13.4 || ^14.3",
-        "typo3/cms-frontend": "^13.4 || ^14.3",
-        "typo3/cms-fluid": "^13.4 || ^14.3"
+        "typo3/cms-fluid": "^13.4 || ^14.3",
+        "typo3/cms-frontend": "^13.4 || ^14.3"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.5"
     },
     "autoload": {
         "psr-4": {
             "Lex\\Entra\\Identity\\": "Classes/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Lex\\Entra\\Identity\\Tests\\": "Tests/"
+        }
+    },
     "config": {
-        "vendor-dir": ".Build/vendor",
-        "bin-dir": ".Build/bin",
-        "optimize-autoloader": true,
-        "sort-packages": true,
         "allow-plugins": {
             "composer/package-versions-deprecated": true,
             "php-http/discovery": true,
@@ -54,31 +49,24 @@
             "tbachert/spi": true,
             "typo3/class-alias-loader": true,
             "typo3/cms-composer-installers": true
-        }
-    },
-    "require-dev": {
-        "phpunit/phpunit": "^12.5 || ^11.5",
-        "phpstan/phpstan": "^2.1",
-
-        "lex/tmf-distribution": "@dev"
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Lex\\Entra\\Identity\\Tests\\": "Tests/"
-        }
+        },
+        "bin-dir": ".Build/bin",
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "vendor-dir": ".Build/vendor"
     },
     "extra": {
         "typo3/cms": {
             "bin-dir": ".Build/bin",
-            "web-dir": ".Build/public",
-            "extension-key": "lex_entra_identity"
+            "extension-key": "lex_entra_identity",
+            "web-dir": ".Build/public"
         }
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "scripts": {
-        "test:php:unit": "phpunit -c Build/phpunit-unit.xml",
+        "analyse": "phpstan analyse -c phpstan.neon",
         "test:php:functional": "phpunit -c Build/phpunit-functional.xml",
-        "analyse": "phpstan analyse -c phpstan.neon"
+        "test:php:unit": "phpunit -c Build/phpunit-unit.xml"
     }
 }
