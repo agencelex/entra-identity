@@ -5,6 +5,7 @@ namespace Lex\Entra\Identity\Service\TYPO3;
 use Lex\Entra\Identity\Extension;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
 use TYPO3\CMS\Core\Resource\Exception\ExistingTargetFolderException;
 use TYPO3\CMS\Core\Resource\Exception\InsufficientFolderAccessPermissionsException;
@@ -48,6 +49,8 @@ class UserProfileImageSyncService extends AbstractTypo3Service
         if(!MathUtility::canBeInterpretedAsInteger($storageUid)) {
             return;
         }
+
+        $typo3Version = GeneralUtility::makeInstance(Typo3Version::class)->getMajorVersion();
 
         $currentBeUser = $GLOBALS['BE_USER'];
 
@@ -113,11 +116,11 @@ class UserProfileImageSyncService extends AbstractTypo3Service
 
                     /** @var DataHandler $dataHandler */
                     $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-                    if (property_exists($dataHandler, 'admin')) {
+                    if ($typo3Version < 14) {
                         $dataHandler->admin = true;
                     }
                     $dataHandler->bypassAccessCheckForRecords = true;
-                    if (property_exists($dataHandler, 'bypassWorkspaceRestrictions')) {
+                    if ($typo3Version < 14) {
                         $dataHandler->bypassWorkspaceRestrictions = true;
                     }
                     $dataHandler->start($data, $cmd);
@@ -187,14 +190,16 @@ class UserProfileImageSyncService extends AbstractTypo3Service
             ],
         ];
 
+        $typo3Version = GeneralUtility::makeInstance(Typo3Version::class)->getMajorVersion();
+
 
         /** @var DataHandler $dataHandler */
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        if (property_exists($dataHandler, 'admin')) {
+        if ($typo3Version < 14) {
             $dataHandler->admin = true;
         }
         $dataHandler->bypassAccessCheckForRecords = true; // Ignore table/field access checks
-        if (property_exists($dataHandler, 'bypassWorkspaceRestrictions')) {
+        if ($typo3Version < 14) {
             $dataHandler->bypassWorkspaceRestrictions = true;
         }
         $dataHandler->start($data, $cmd);

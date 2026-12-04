@@ -7,3 +7,10 @@ parameters:
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - '#Trait .* is used zero times and is not analysed#'
+        -
+            identifier: property.notFound
+            message: '#Access to an undefined property TYPO3\\CMS\\Core\\DataHandling\\DataHandler::\$admin\.#'
+        -
+            identifier: property.notFound
+            message: '#Access to an undefined property TYPO3\\CMS\\Core\\DataHandling\\DataHandler::\$bypassWorkspaceRestrictions\.#'
+        - '#.*TYPO3\\CMS\\Setup\\Event\\AddJavaScriptModulesEvent.*#'
