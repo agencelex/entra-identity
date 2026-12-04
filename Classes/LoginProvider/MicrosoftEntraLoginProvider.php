@@ -24,13 +24,6 @@ final readonly class MicrosoftEntraLoginProvider implements LoginProviderInterfa
     ) {}
 
     /**
-     */
-    public function render(StandaloneView $view, PageRenderer $pageRenderer, LoginController $loginController): void
-    {
-        throw new \RuntimeException('Legacy interface implementation. Should not be called', 1724768908);
-    }
-
-    /**
      * Interface to render the backend login view.
      * See UsernamePasswordLoginProvider on how this can be used.
      *

@@ -3,9 +3,6 @@
 namespace Lex\Entra\Identity\Service\TYPO3;
 
 use Lex\Entra\Identity\Extension;
-use Lex\Entra\Identity\Service\MicrosoftEntra\Delegated\ResourceOwnerService;
-use TheNetworg\OAuth2\Client\Provider\AzureResourceOwner;
-use TheNetworg\OAuth2\Client\Token\AccessToken;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
@@ -16,7 +13,7 @@ use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileReference;
 use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Resource\Folder;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
@@ -25,6 +22,13 @@ class UserProfileImageSyncService extends AbstractTypo3Service
     public function __construct()
     {}
 
+    /**
+     * @param string|null $base64ImageData
+     * @param array<string,mixed> $userRecord
+     * @param string $userTableName
+     * @param string $tableFieldName
+     * @return void
+     */
     public function sync(?string $base64ImageData, array &$userRecord, string $userTableName, string $tableFieldName): void
     {
         $userUid = max(0, (int)($userRecord['uid'] ?? 0));
@@ -94,8 +98,11 @@ class UserProfileImageSyncService extends AbstractTypo3Service
             // No image data from Entra (e.g., 404): delete the local profile photo if one exists
             try {
                 $systemBeUser = GeneralUtility::makeInstance(BackendUserAuthentication::class);
-                $systemBeUser->user['admin'] = 1;
-                $systemBeUser->user['uid'] = 0;
+                $systemBeUser->user = [
+                    'uid' => 0,
+                    'username' => '_cli_',
+                    'admin' => 1,
+                ];
                 $systemBeUser->workspace = 0;
                 $GLOBALS['BE_USER'] = $systemBeUser;
 
@@ -106,9 +113,13 @@ class UserProfileImageSyncService extends AbstractTypo3Service
 
                     /** @var DataHandler $dataHandler */
                     $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-                    $dataHandler->admin = true;
+                    if (property_exists($dataHandler, 'admin')) {
+                        $dataHandler->admin = true;
+                    }
                     $dataHandler->bypassAccessCheckForRecords = true;
-                    $dataHandler->bypassWorkspaceRestrictions = true;
+                    if (property_exists($dataHandler, 'bypassWorkspaceRestrictions')) {
+                        $dataHandler->bypassWorkspaceRestrictions = true;
+                    }
                     $dataHandler->start($data, $cmd);
                     $dataHandler->process_datamap();
                     $dataHandler->process_cmdmap();
@@ -133,8 +144,8 @@ class UserProfileImageSyncService extends AbstractTypo3Service
      */
     protected function getFolderCreateIfAbsent(int $storageUid, string $path): Folder
     {
-        $resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
-        $storage = $resourceFactory->getStorageObject($storageUid);
+        $resourceFactory = GeneralUtility::makeInstance(StorageRepository::class);
+        $storage = $resourceFactory->findByUid($storageUid);
         //$storage->setEvaluatePermissions(false);
 
         if (!$storage->hasFolder($path)) {
@@ -179,9 +190,13 @@ class UserProfileImageSyncService extends AbstractTypo3Service
 
         /** @var DataHandler $dataHandler */
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $dataHandler->admin = true; // Force the admin mode
+        if (property_exists($dataHandler, 'admin')) {
+            $dataHandler->admin = true;
+        }
         $dataHandler->bypassAccessCheckForRecords = true; // Ignore table/field access checks
-        $dataHandler->bypassWorkspaceRestrictions = true;
+        if (property_exists($dataHandler, 'bypassWorkspaceRestrictions')) {
+            $dataHandler->bypassWorkspaceRestrictions = true;
+        }
         $dataHandler->start($data, $cmd);
         $dataHandler->process_datamap();
         if(!empty($cmd)) {

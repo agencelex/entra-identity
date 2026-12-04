@@ -17,10 +17,6 @@ class BackendLogoutCooldownMiddleware implements MiddlewareInterface
 {
     use CanCreateCookie;
 
-    private const DEFAULT_TTL = 180; // 3 min
-
-    protected readonly array $extensionConfiguration;
-
     public function __construct(
         protected ExtensionSettings $extensionSettings,
         protected readonly UriBuilder $uriBuilder,

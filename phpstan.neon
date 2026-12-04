@@ -4,3 +4,6 @@ parameters:
         - Classes
         - Tests
     tmpDir: .Build/phpstan-cache
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - '#Trait .* is used zero times and is not analysed#'

@@ -17,8 +17,6 @@ use TYPO3\CMS\Core\Http\RedirectResponse;
 
 readonly class RedirectToIntendedMiddleware implements MiddlewareInterface
 {
-    protected array $extensionConfiguration;
-
     public function __construct(
         protected ExtensionSettings      $extensionSettings,
         protected UriBuilder     $uriBuilder,

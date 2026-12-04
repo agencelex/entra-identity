@@ -21,6 +21,9 @@ final class RolesExtractedFromMicrosoftEntraEvent
         return $this->remoteUser;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getUserRecord(): array
     {
         return $this->userRecord;

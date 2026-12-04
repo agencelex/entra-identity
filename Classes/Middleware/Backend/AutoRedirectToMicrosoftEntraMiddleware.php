@@ -18,7 +18,6 @@ readonly class AutoRedirectToMicrosoftEntraMiddleware implements MiddlewareInter
 {
     use CanCreateCookie;
 
-    protected array $extensionConfiguration;
     public function __construct(
         protected ExtensionSettings $extensionSettings,
         protected UriBuilder $uriBuilder,

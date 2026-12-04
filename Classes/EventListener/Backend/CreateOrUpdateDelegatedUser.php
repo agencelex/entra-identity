@@ -21,7 +21,7 @@ final class CreateOrUpdateDelegatedUser implements LoggerAwareInterface
     public function __construct(
         private readonly ExtensionSettings                   $extensionSettings,
         private readonly DelegatedUserSynchronizationService $userService,
-        private readonly UserRepository                      $backendUserRepository
+        //private readonly UserRepository                      $backendUserRepository
     ){}
 
     public function __invoke(DelegatedBackendUserLookupEvent $event): void

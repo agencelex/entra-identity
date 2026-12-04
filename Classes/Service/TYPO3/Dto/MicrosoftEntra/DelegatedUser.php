@@ -5,7 +5,7 @@ namespace Lex\Entra\Identity\Service\TYPO3\Dto\MicrosoftEntra;
 use TheNetworg\OAuth2\Client\Token\AccessToken;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-readonly class DelegatedUser extends AbstractAzureUser
+final readonly class DelegatedUser extends AbstractAzureUser
 {
     public function __construct(
         AccessToken $accessToken,
