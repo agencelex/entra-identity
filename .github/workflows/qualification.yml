@@ -13,7 +13,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: intl, mbstring, dom, xmlwriter, zip, curl, pdo_mysql
+          extensions: intl, mbstring, dom, xmlwriter, zip, curl, pdo_mysql, gd, fileinfo
           tools: composer
       - run: composer validate --strict
       - run: composer update --with typo3/cms-core:${{ matrix.typo3 }} --with typo3/cms-backend:${{ matrix.typo3 }} --no-interaction
