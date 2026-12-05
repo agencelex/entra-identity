@@ -26,7 +26,7 @@ final class EntraStatusRenderer
      */
     public function render(array $config = [], ?object $pObj = null): string
     {
-        // TODO : Use LLL instead of hardcoded english text
+        // TODO: Use LLL instead of hardcoded english text
         $languageService = $this->getLanguageService();
 
         $icon = $this->iconFactory->getIcon(

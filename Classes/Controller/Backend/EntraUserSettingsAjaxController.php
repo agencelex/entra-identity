@@ -2,6 +2,7 @@
 
 namespace Lex\Entra\Identity\Controller\Backend;
 
+use Lex\Entra\Identity\Configuration\Backend\ExtensionSettings as BackendExtensionSettings;
 use Lex\Entra\Identity\Domain\Repository\Backend\UserRepository;
 use Lex\Entra\Identity\Service\TYPO3\Backend\DelegatedUserSynchronizationService;
 use Lex\Entra\Identity\Utility\Ability as Ability;
@@ -13,7 +14,6 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\UserAspect;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\JsonResponse;
-use TYPO3\CMS\Core\Utility\ArrayUtility;
 
 #[Autoconfigure(public: true)]
 final readonly class EntraUserSettingsAjaxController
@@ -24,7 +24,8 @@ final readonly class EntraUserSettingsAjaxController
         private UriBuilder $uriBuilder,
         private Context $context,
         private UserRepository $backendUserRepository,
-        private DelegatedUserSynchronizationService $backendUserService
+        private DelegatedUserSynchronizationService $backendUserService,
+        private BackendExtensionSettings $backendExtensionSettings
     ){}
 
     public function meta(ServerRequestInterface $request): ResponseInterface
@@ -66,7 +67,7 @@ final readonly class EntraUserSettingsAjaxController
             'lastSyncOk' => (int)($userRecord[UserRepository::LAST_SYNC_OK_COLUMN_NAME] ?? 0),
             'lastSyncMessage' => (string)($userRecord[UserRepository::LAST_SYNC_MESSAGE_COLUMN_NAME] ?? ''),
             'groups' => $groups, // array of titles
-            'isAdmin' => ((int)($userRecord['admin'] ?? 0) === 1),
+            'isAdmin' => $this->isUserRecordAdmin($userRecord),
 
             'startLinkUrl' => $startLinkUrl,
             'startResyncUrl' => $startResyncUrl,
@@ -77,12 +78,16 @@ final readonly class EntraUserSettingsAjaxController
     {
         $backendUserUid = $this->getBackendUserUid();
         if(!$backendUserUid) {
-            return new JsonResponse(['error' => 'Not authenticated'], 403);
+            return new JsonResponse(['error' => 'Not authenticated'], 401);
         }
 
         $userRecord = $this->backendUserRepository->find($backendUserUid);
         if(!is_array($userRecord)) {
             return new JsonResponse(['error' => 'User not found'], 404);
+        }
+
+        if ($this->backendExtensionSettings->hideUnlinkButtonToNonAdmins() && !$this->isUserRecordAdmin($userRecord)) {
+            return new JsonResponse(['error' => 'User cannot be unlinked'], 403);
         }
 
         $this->backendUserService->unlinkUser($userRecord);
@@ -140,5 +145,17 @@ final readonly class EntraUserSettingsAjaxController
         }
 
         return false;
+    }
+
+    /**
+     * Returns TRUE if the user is admin
+     * Basically this function evaluates if the ->user[admin] field has bit 0 set. If so, user is admin.
+     *
+     * @param array $userRecord
+     * @return bool
+     */
+    private function isUserRecordAdmin(array $userRecord): bool
+    {
+        return (((int)($userRecord['admin'] ?? 0)) & 1) === 1;
     }
 }

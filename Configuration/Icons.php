@@ -14,9 +14,10 @@ $slugifiedExtensionKey = str_replace('_', '-', $extensionKey); // lex-entra-iden
 $iconConfiguration = [];
 
 $imgIcons = [
-    $slugifiedExtensionKey . '-identity'          => 'Models/tx_lexentraidentity_be_identity.svg',
+    'microsoft-entra-login-identifier'              => 'Login/micosoft_entra_login_white.png',
+    $slugifiedExtensionKey . '-identity'            => 'Models/tx_lexentraidentity_be_identity.svg',
     $slugifiedExtensionKey . '-role-group-map'      => 'Models/tx_lexentraidentity_be_role_group_map.svg',
-    $slugifiedExtensionKey . '-sync-run'          => 'Models/tx_lexentraidentity_be_sync_run.svg',
+    $slugifiedExtensionKey . '-sync-run'            => 'Models/tx_lexentraidentity_be_sync_run.svg',
 ];
 
 foreach ($imgIcons as $name => $file) {

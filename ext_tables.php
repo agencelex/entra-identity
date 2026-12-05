@@ -28,7 +28,6 @@
 use Lex\Entra\Identity\Configuration\Backend\ExtensionSettings as BackendExtensionSettings;
 use Lex\Entra\Identity\Extension;
 use Lex\Entra\Identity\UserSettings\Renderer\EntraStatusRenderer;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
