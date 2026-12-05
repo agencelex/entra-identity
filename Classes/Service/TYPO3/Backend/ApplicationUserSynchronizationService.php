@@ -265,6 +265,21 @@ class ApplicationUserSynchronizationService implements LoggerAwareInterface
                 $record[UserRepository::DISABLED_REASON_COLUMN_NAME] = '';
                 $result->reactivated++;
             }
+        } elseif ($this->isLocalUserProtected($record)) {
+            // A break-glass account must stay usable when Entra is the problem. Report, never disable.
+            $uid = (int)($record['uid'] ?? 0);
+            $result->warnings[] = sprintf(
+                'Protected local account %s [uid=%d] is linked to a disabled Microsoft Entra account (%s). It was not disabled. You should normalize the situation to suppress this warning.',
+                (string)($record['username'] ?? ('uid=' . $uid)),
+                $uid,
+                $remoteUser->userPrincipalName
+            );
+            $this->logger?->warning('Refused to disable a protected backend account linked to a disabled Microsoft Entra account. 
+            To suppress this warning, either remove this local user from the protected account or enable it in Microsoft Entra (if you did it by mistake).', [
+                'localUid' => $uid,
+                'entraUserId' => $remoteUser->id,
+                'userPrincipalName' => $remoteUser->userPrincipalName,
+            ]);
         } else {
             $wasAlreadyDisabledForEntra = (int)($record['disable'] ?? 0) === 1
                 && (string)($record[UserRepository::DISABLED_REASON_COLUMN_NAME] ?? '') === self::DISABLED_IN_ENTRA;

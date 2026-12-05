@@ -37,7 +37,8 @@ final class SyncAdminStatusFromEntraRolesListener implements LoggerAwareInterfac
                 // enforce=1 => revoke admin when role is missing
                 $userRecord['admin'] = 0;
             }
-            // enforce=0 => do not touch admin when role missing (useful for break-glass)
+            // enforce=0 => do not touch admin when role missing.
+            // Protected (break-glass) accounts never lose admin: AppRolesSynchronizationService restores it after this event.
 
             $event->setUserRecord($userRecord);
         }

@@ -33,6 +33,9 @@ class AppRolesSynchronizationService extends AbstractTypo3Service
      * Replace managed backend groups from live AppRole mappings.
      * Access is decided by AppRoleAccessService. This method does not accept or refuse the account.
      *
+     * A protected (break-glass or _cli_) account can gain privileges here but never loses them:
+     * its admin flag and its backend groups are restored after the event listeners and the role mapping ran.
+     *
      * @param AbstractAzureUser $remoteUser You can keep AzureResourceOwner type-hint in your own class. Not used here.
      * @param array<string,mixed> $userRecord TYPO3 be_users record (by ref)
      * @throws Exception
@@ -40,6 +43,7 @@ class AppRolesSynchronizationService extends AbstractTypo3Service
     public function sync(AbstractAzureUser $remoteUser, array &$userRecord): void
     {
         $roles = $this->extractRoles($remoteUser->roles);
+        $originalRecord = $userRecord;
 
         $event = new RolesExtractedFromMicrosoftEntraEvent(
             $roles,
@@ -53,6 +57,48 @@ class AppRolesSynchronizationService extends AbstractTypo3Service
         $userRecord = $event->getUserRecord();
 
         $this->syncRoles($roles, $userRecord);
+
+        if ($this->isProtectedAccount($originalRecord)) {
+            $this->preserveProtectedAccountPrivileges($originalRecord, $userRecord);
+        }
+    }
+
+    /**
+     * @param array<string,mixed> $originalRecord
+     * @param array<string,mixed> $userRecord
+     */
+    protected function preserveProtectedAccountPrivileges(array $originalRecord, array &$userRecord): void
+    {
+        $context = [
+            'uid' => (int)($originalRecord['uid'] ?? 0),
+            'username' => (string)($originalRecord['username'] ?? ''),
+        ];
+
+        if ((int)($originalRecord['admin'] ?? 0) === 1 && (int)($userRecord['admin'] ?? 0) !== 1) {
+            $userRecord['admin'] = 1;
+            $this->logger?->warning('Refused to revoke the admin flag of a protected backend account during Microsoft Entra synchronization.', $context);
+        }
+
+        $originalGroups = $this->parseIntCsv((string)($originalRecord['usergroup'] ?? ''));
+        $finalGroups = $this->parseIntCsv((string)($userRecord['usergroup'] ?? ''));
+        $removedGroups = array_values(array_diff($originalGroups, $finalGroups));
+        if ($removedGroups !== []) {
+            $groups = array_values(array_unique(array_merge($finalGroups, $originalGroups)));
+            sort($groups);
+            $userRecord['usergroup'] = $this->intToCsv($groups);
+            $this->logger?->warning('Refused to remove backend groups from a protected backend account during Microsoft Entra synchronization.', $context + ['groups' => $removedGroups]);
+        }
+    }
+
+    /**
+     * @param array<string,mixed> $userRecord
+     */
+    protected function isProtectedAccount(array $userRecord): bool
+    {
+        return $this->directorySyncSettings->isProtectedAccount(
+            (int)($userRecord['uid'] ?? 0),
+            (string)($userRecord['username'] ?? '')
+        );
     }
 
     /**
