@@ -4,6 +4,8 @@ namespace Lex\Entra\Identity\Service\TYPO3;
 
 use Lex\Entra\Identity\Extension;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Authentication\CommandLineUserAuthentication;
+use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
 use TYPO3\CMS\Core\Resource\Exception\ExistingTargetFolderException;
@@ -49,86 +51,117 @@ class UserProfileImageSyncService extends AbstractTypo3Service
             return;
         }
 
-        $currentBeUser = $GLOBALS['BE_USER'];
+        $currentBeUser = $GLOBALS['BE_USER'] ?? null;
 
-        if ($base64ImageData) {
-            try {
-                $cmd = [];
+        try {
+            // Replace the current backend user (if any) with a system user, so the script has full permission to create/update/manipulate.
+            // The original user is always restored in the 'finally' block below.
+            $GLOBALS['BE_USER'] = $this->createSystemBackendUser();
 
-                // 1. Replace the current backend user (if any) with the System user so the script has full permission to create/update/manipulate
-                $systemBeUser = GeneralUtility::makeInstance(BackendUserAuthentication::class);
-                $systemBeUser->user['admin'] = 1;
-                $systemBeUser->user['uid'] = 0; // System user
-                $systemBeUser->workspace = 0;   // Enforce Live workspace otherwise TYPO3 won't know where to write
-                $GLOBALS['BE_USER'] = $systemBeUser;
-
-                // 1. Initialize storage and folder
-                $folder = $this->getFolderCreateIfAbsent((int)$storageUid, $folderPath);
-
-                $currentProfilePhotoFileReference = $this->getCurrentProfilePhoto($userUid, $userTableName, $tableFieldName);
-                if ($currentProfilePhotoFileReference && ($currentProfilePhotoFileReference->getReferenceProperties()['deleted'] ?? 0) === 0) {
-                    // A profile photo already exists, compare to see if an update is necessary
-
-                    $currentFile = $currentProfilePhotoFileReference->getOriginalFile();
-
-                    if($currentFile->getSize() === strlen($base64ImageData) && $currentFile->getSha1() === sha1($base64ImageData)) {
-                        // Nothing to do since both files are identical
-                        $GLOBALS['BE_USER'] = $currentBeUser;
-                        return;
-                    }
-
-                    // Update necessary, preparation of the deletion of the old reference via DataHandler
-                    $cmd['sys_file_reference'][$currentProfilePhotoFileReference->getUid()]['delete'] = 1;
-                }
-
-                // 2. Creation of the temporary file and import into the storage
-                $tempFilePath = GeneralUtility::tempnam(Extension::KEY . '_avatar_');
-                file_put_contents($tempFilePath, $base64ImageData);
-                $newOriginalFile = $folder->addFile($tempFilePath, $fileName,DuplicationBehavior::REPLACE);
-                @unlink($tempFilePath); // Immediate cleanup
-
-                // 3.  Create a reference in sys_file_reference
-                $newProfilePhotoFileReferenceUid = 'NEW' . GeneralUtility::md5int(uniqid((string)rand(), true));
-                $this->persistProfilePhoto($userUid, $userPid, $userTableName, $tableFieldName, $newProfilePhotoFileReferenceUid, $newOriginalFile, $cmd);
-
-            } catch (\Exception $e) {
-                $this->logger->error('Could not create file reference for '. $userTableName .' "' . $userUid . '"', ['code' => $e->getCode(), 'message' => $e->getMessage()]);
+            if ($base64ImageData) {
+                $this->createOrReplaceProfilePhoto($base64ImageData, $userUid, $userPid, $userTableName, $tableFieldName, (int)$storageUid, $folderPath, $fileName);
+            } else {
+                $this->deleteProfilePhoto($userUid, $userTableName, $tableFieldName);
             }
-        } else {
-            // No image data from Entra (e.g., 404): delete the local profile photo if one exists
+        } catch (\Throwable $e) {
+            $this->logger->error('Could not synchronize profile photo for ' . $userTableName . ' "' . $userUid . '"', ['code' => $e->getCode(), 'message' => $e->getMessage()]);
+        } finally {
+            $GLOBALS['BE_USER'] = $currentBeUser;
+        }
+    }
+
+    /**
+     * Creates an admin backend user with a (non-persisted) anonymous session, required by DataHandler and its hooks
+     * (e.g., getModuleData()/pushModuleData() dereference the user session).
+     * In CLI context, the real "_cli_" user is used so that logs and history reference an existing user.
+     */
+    protected function createSystemBackendUser(): BackendUserAuthentication
+    {
+        if (Environment::isCli()) {
             try {
-                $systemBeUser = GeneralUtility::makeInstance(BackendUserAuthentication::class);
-                $systemBeUser->user = [
-                    'uid' => 0,
-                    'username' => '_cli_',
-                    'admin' => 1,
-                ];
-                $systemBeUser->workspace = 0;
-                $GLOBALS['BE_USER'] = $systemBeUser;
-
-                $currentProfilePhotoFileReference = $this->getCurrentProfilePhoto($userUid, $userTableName, $tableFieldName);
-                if ($currentProfilePhotoFileReference && ($currentProfilePhotoFileReference->getReferenceProperties()['deleted'] ?? 0) === 0) {
-                    $cmd = ['sys_file_reference' => [$currentProfilePhotoFileReference->getUid() => ['delete' => 1]]];
-                    $data = [$userTableName => [$userUid => [$tableFieldName => 0]]];
-
-                    /** @var DataHandler $dataHandler */
-                    $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-                    $dataHandler->bypassAccessCheckForRecords = true;
-                    $dataHandler->start($data, $cmd);
-                    $dataHandler->process_datamap();
-                    $dataHandler->process_cmdmap();
-                    $dataHandler->clear_cacheCmd($userTableName . '_' . $userUid);
-
-                    if (!empty($dataHandler->errorLog)) {
-                        $this->logger->error('Could not delete profile photo for ' . $userTableName . ' "' . $userUid . '"', ['dataHandlerError' => $dataHandler->errorLog]);
-                    }
-                }
-            } catch (\Exception $e) {
-                $this->logger->error('Could not delete profile photo for ' . $userTableName . ' "' . $userUid . '"', ['code' => $e->getCode(), 'message' => $e->getMessage()]);
+                $cliBeUser = GeneralUtility::makeInstance(CommandLineUserAuthentication::class);
+                $cliBeUser->initializeUserSessionManager();
+                $cliBeUser->authenticate();
+                $cliBeUser->workspace = 0;
+                return $cliBeUser;
+            } catch (\Throwable $e) {
+                $this->logger->warning('Could not authenticate the "_cli_" backend user, falling back to a transient system user', ['code' => $e->getCode(), 'message' => $e->getMessage()]);
             }
         }
 
-        $GLOBALS['BE_USER'] = $currentBeUser;
+        $systemBeUser = GeneralUtility::makeInstance(BackendUserAuthentication::class);
+        $systemBeUser->initializeUserSessionManager();
+        $systemBeUser->user = [
+            'uid' => 0, // System user
+            'username' => '_cli_',
+            'admin' => 1,
+        ];
+        $systemBeUser->uc = [];
+        $systemBeUser->workspace = 0; // Enforce Live workspace otherwise TYPO3 won't know where to write
+
+        return $systemBeUser;
+    }
+
+    /**
+     * @throws ExistingTargetFolderException
+     * @throws InsufficientFolderAccessPermissionsException
+     * @throws InsufficientFolderWritePermissionsException
+     */
+    protected function createOrReplaceProfilePhoto(string $base64ImageData, int $userUid, int $userPid, string $userTableName, string $tableFieldName, int $storageUid, string $folderPath, string $fileName): void
+    {
+        $cmd = [];
+
+        // 1. Initialize storage and folder
+        $folder = $this->getFolderCreateIfAbsent($storageUid, $folderPath);
+
+        $currentProfilePhotoFileReference = $this->getCurrentProfilePhoto($userUid, $userTableName, $tableFieldName);
+        if ($currentProfilePhotoFileReference && ($currentProfilePhotoFileReference->getReferenceProperties()['deleted'] ?? 0) === 0) {
+            // A profile photo already exists, compare to see if an update is necessary
+
+            $currentFile = $currentProfilePhotoFileReference->getOriginalFile();
+
+            if($currentFile->getSize() === strlen($base64ImageData) && $currentFile->getSha1() === sha1($base64ImageData)) {
+                // Nothing to do since both files are identical
+                return;
+            }
+
+            // Update necessary, preparation of the deletion of the old reference via DataHandler
+            $cmd['sys_file_reference'][$currentProfilePhotoFileReference->getUid()]['delete'] = 1;
+        }
+
+        // 2. Creation of the temporary file and import into the storage
+        $tempFilePath = GeneralUtility::tempnam(Extension::KEY . '_avatar_');
+        file_put_contents($tempFilePath, $base64ImageData);
+        $newOriginalFile = $folder->addFile($tempFilePath, $fileName,DuplicationBehavior::REPLACE);
+        @unlink($tempFilePath); // Immediate cleanup
+
+        // 3.  Create a reference in sys_file_reference
+        $newProfilePhotoFileReferenceUid = 'NEW' . GeneralUtility::md5int(uniqid((string)rand(), true));
+        $this->persistProfilePhoto($userUid, $userPid, $userTableName, $tableFieldName, $newProfilePhotoFileReferenceUid, $newOriginalFile, $cmd);
+    }
+
+    /**
+     * No image data from Entra (e.g., 404): delete the local profile photo if one exists
+     */
+    protected function deleteProfilePhoto(int $userUid, string $userTableName, string $tableFieldName): void
+    {
+        $currentProfilePhotoFileReference = $this->getCurrentProfilePhoto($userUid, $userTableName, $tableFieldName);
+        if ($currentProfilePhotoFileReference && ($currentProfilePhotoFileReference->getReferenceProperties()['deleted'] ?? 0) === 0) {
+            $cmd = ['sys_file_reference' => [$currentProfilePhotoFileReference->getUid() => ['delete' => 1]]];
+            $data = [$userTableName => [$userUid => [$tableFieldName => 0]]];
+
+            /** @var DataHandler $dataHandler */
+            $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+            $dataHandler->bypassAccessCheckForRecords = true;
+            $dataHandler->start($data, $cmd);
+            $dataHandler->process_datamap();
+            $dataHandler->process_cmdmap();
+            $dataHandler->clear_cacheCmd($userTableName . '_' . $userUid);
+
+            if (!empty($dataHandler->errorLog)) {
+                $this->logger->error('Could not delete profile photo for ' . $userTableName . ' "' . $userUid . '"', ['dataHandlerError' => $dataHandler->errorLog]);
+            }
+        }
     }
 
     /**
@@ -174,7 +207,7 @@ class UserProfileImageSyncService extends AbstractTypo3Service
                     'pid' => $userPid,
                 ],
             ],
-            'be_users' => [
+            $userTableName => [
                 $userUid => [
                     $tableFieldName => 1, // Force to 1 to indicate that there is a reference
                 ],
