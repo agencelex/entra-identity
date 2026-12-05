@@ -1,6 +1,13 @@
 <?php declare(strict_types=1);
 
+use Lex\Entra\Identity\Extension;
+
 defined('TYPO3') or die();
+
+$extensionKey = Extension::KEY;
+$table = 'tx_lexentraidentity_be_sync_run';
+$lll = 'LLL:EXT:' . $extensionKey . '/Resources/Private/Language/locallang_db.xlf:' . $table;
+$slugifiedExtensionKey = str_replace('_', '-', $extensionKey); // lex-entra-identity
 
 return [
     'ctrl' => [
@@ -12,7 +19,9 @@ return [
         'tstamp' => 'tstamp',
         'crdate' => 'crdate',
         'searchFields' => 'status,details_json',
-        'iconfile' => 'EXT:lex_entra_identity/Resources/Public/Icons/Extension.png',
+        'typeicon_classes' => [
+            'default' => $slugifiedExtensionKey . '-sync-run',
+        ],
     ],
     'types' => [
         '0' => [

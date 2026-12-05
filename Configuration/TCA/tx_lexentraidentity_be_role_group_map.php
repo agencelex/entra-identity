@@ -29,7 +29,7 @@ return [
         ],
         'searchFields' => 'role_value,note',
         'typeicon_classes' => [
-            'default' => 'microsoft-entra',
+            'default' => $slugifiedExtensionKey . '-role-group-map',
         ],
         // Like the be_users TCA configuration
         'adminOnly' => true,
