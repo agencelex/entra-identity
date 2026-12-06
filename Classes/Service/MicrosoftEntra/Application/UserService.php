@@ -45,7 +45,7 @@ class UserService extends AbstractMicrosoftEntraService
 
         return $this->getAllPages(
             $accessToken,
-            'groups/' . rawurlencode($groupId) . '/members/microsoft.graph.user?' . $queryString,
+            'groups/' . rawurlencode($groupId) . '/members/microsoft.graph.user' . $queryString,
             ['ConsistencyLevel' => 'eventual']
         );
     }

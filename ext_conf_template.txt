@@ -46,7 +46,7 @@ backend {
     enableLogin = 1
 
     # cat=backend/015/15; type=boolean; label=Disable default login: Disable entirely the Username/Password login of TYPO3
-    disableDefaultLogin = 1
+    disableDefaultLogin = 0
 
     # cat=backend/020/20; type=boolean; label=Create local user data: Create a local user from the remote user record if that local user did not exists
     createUserOnLogin = 0

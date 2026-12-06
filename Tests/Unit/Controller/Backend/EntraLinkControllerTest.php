@@ -146,7 +146,7 @@ final class EntraLinkControllerTest extends TestCase
         $response = $this->controller()->callback($this->callbackRequest());
         $body = (string)$response->getBody();
 
-        self::assertStringContainsString('already linked to another TYPO3 user (uid=99)', $body);
+        self::assertStringContainsString('already linked to another TYPO3 user', $body);
         self::assertStringNotContainsString('Account linked', $body);
     }
 

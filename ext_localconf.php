@@ -49,6 +49,7 @@
 // Prevent Script from being called directly
 defined('TYPO3') or die();
 
+use TYPO3\CMS\Core\Authentication\AuthenticationService as DefaultAuthenticationService;
 use Lex\Entra\Identity\Authentication\BackendAuthenticationService;
 use Lex\Entra\Identity\Configuration\Backend\ExtensionSettings as BackendExtensionSettings;
 use Lex\Entra\Identity\Extension;
@@ -88,10 +89,10 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
         if ($backendExtensionSettings->isLoginEnabled()) {
 
             // Important to set this to true since we want to force TYPO3 to initiate the OAuth process whenever there is no active session
-            // TODO : Activate this only if both backend or frontend are enabled
+            // TODO: Activate this only if both backend or frontend are enabled
             $GLOBALS['TYPO3_CONF_VARS']['SVCONF']['auth']['setup']['BE_fetchUserIfNoSession'] = true;
 
-            // Exclude ke_search parameters from cacheHash calculation
+            // Exclude redirect_url parameters from cacheHash calculation
             $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'] = array_merge(
                 $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'],
                 ['redirect_url']
@@ -122,8 +123,34 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
             ];
 
             if($backendExtensionSettings->isDefaultLoginDisabled()) {
+                // Disable the default TYPO3 login form (provider)
                 unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['backend']['loginProviders'][Extension::DEFAULT_TYPO3_LOGIN_PROVIDER]);
-                ExtensionManagementUtility::deactivateService('auth', TYPO3\CMS\Core\Authentication\AuthenticationService::class);
+
+                // Disable the default Backend login process so nobody can post any username/password request
+                // The DefaultAuthenticationService is registered very early by the system extension core (typo3/cms-core/ext_localconf.php).
+                // So, when lex_entra_identity executes, ExtensionManagementUtility::addService() has already been called.
+                // Modifying $GLOBALS['TYPO3_CONF_VARS']['T3_SERVICES'] after the fact has no further effect on
+                // $GLOBALS['T3_SERVICES']. So we need to modify both $GLOBALS['TYPO3_CONF_VARS']['T3_SERVICES'] and $GLOBALS['T3_SERVICES'].
+                $serviceKey = DefaultAuthenticationService::class;
+                $currentSubtypesString = $GLOBALS['T3_SERVICES']['auth'][$serviceKey]['subtype'] ?? '';
+                if ($currentSubtypesString !== '') {
+                    $currentSubtypes = GeneralUtility::trimExplode(',', $currentSubtypesString, true);
+
+                    $frontendOnlySubtypes = array_filter(
+                        $currentSubtypes,
+                        static fn(string $subtype): bool => !str_ends_with($subtype, 'BE')
+                    );
+
+                    $newSubtypes = implode(',', $frontendOnlySubtypes);
+
+                    // Effective update of the already registered service
+                    $GLOBALS['T3_SERVICES']['auth'][$serviceKey]['subtype'] = $newSubtypes;
+                    // Trace in TYPO3_CONF_VARS too
+                    $GLOBALS['TYPO3_CONF_VARS']['T3_SERVICES']['auth'][$serviceKey]['subtype'] = $newSubtypes;
+                }
+
+                // Disable backend password recovery
+                $GLOBALS['TYPO3_CONF_VARS']['BE']['passwordReset'] = 0;
             }
         }
     }

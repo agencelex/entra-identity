@@ -139,7 +139,7 @@ final readonly class EntraLinkController
             if (is_array($userRecord)) {
                 $existing = (int)($userRecord['uid'] ?? 0);
                 if ($existing > 0 && $existing !== $backendUserUid) {
-                    return new HtmlResponse($this->closeHtml(false, 'This Entra account is already linked to another TYPO3 user (uid=' . $existing . ').', $request));
+                    return new HtmlResponse($this->closeHtml(false, 'This Entra account is already linked to another TYPO3 user.', $request));
                 }
                 if ($existing === $backendUserUid) {
                     $this->backendUserService->syncUser($remoteUser, $userRecord);
@@ -167,7 +167,7 @@ final readonly class EntraLinkController
             'type' => 'entraLinkResult',
             'success' => $success,
             'message' => $message,
-        ], JSON_THROW_ON_ERROR);
+        ], JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS);
 
         $safeMessage = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 

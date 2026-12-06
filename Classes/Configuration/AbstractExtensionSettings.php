@@ -43,7 +43,7 @@ abstract readonly class AbstractExtensionSettings
 
     public function canUpdateUserOnLogin(): bool
     {
-        return $this->boolean("$this->applicationTypeStr.updateUserOnLogin", false);
+        return $this->boolean("$this->applicationTypeStr.updateUserOnLogin", true);
     }
 
     public function getOauth2ClientProviderSettings(): Oauth2ClientProviderSettings

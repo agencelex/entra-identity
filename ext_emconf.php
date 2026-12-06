@@ -10,10 +10,10 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title'                 => 'LEX Identity & Access',
-    'description' => 'Beyond SSO. Connect. Provision. Synchronize.',
+    'description'           => 'Beyond SSO. Connect. Provision. Synchronize.',
     'category'              => 'plugin',
     'version'               => '2.0.0',
-    'state'                 => 'beta',
+    'state'                 => 'stable',
     'author'                => 'Lex Dev',
     'author_email'          => 'contact@agencelex.com',
     'author_company'        => 'Agence Lex',

@@ -32,12 +32,12 @@ readonly class ExtensionSettings extends AbstractExtensionSettings
 
     public function getLogoutCooldownInSeconds(): int
     {
-        return (int)($this->get('backend.logoutCooldownInSeconds', 0));
+        return (int)($this->get('backend.logoutCooldownInSeconds', 180));
     }
 
     public function hideUnlinkButtonToNonAdmins(): bool
     {
-        return $this->boolean('backend.hideUnlinkButtonToNonAdmins', false);
+        return $this->boolean('backend.hideUnlinkButtonToNonAdmins', true);
     }
 
     public function getDirectorySyncSettings(): DirectorySyncSettings

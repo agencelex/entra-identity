@@ -10,7 +10,7 @@ class ServicePrincipalService extends AbstractMicrosoftEntraService
 {
     use HasODataParameters;
 
-    public function getById(string $servicePrincipalId, array $select = ['id', 'appId', 'displayName', 'appRoles']): array
+    public function getById(AccessToken $accessToken, string $servicePrincipalId, array $select = ['id', 'appId', 'displayName', 'appRoles']): array
     {
         $queryString = $this->buildODataQueryString($select);
 

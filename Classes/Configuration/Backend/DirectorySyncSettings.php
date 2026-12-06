@@ -76,7 +76,7 @@ final readonly class DirectorySyncSettings
 
     public function getDefaultUserLanguage(): string
     {
-        return (string)($this->get('backend.defaultUserLanguage', 'default'));
+        return (string)($this->get('defaultUserLanguage', 'default'));
     }
 
     public function notifyBackendAdministrators(): bool
