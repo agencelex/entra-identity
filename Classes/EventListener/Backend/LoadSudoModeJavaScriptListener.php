@@ -19,19 +19,36 @@ final readonly class LoadSudoModeJavaScriptListener
         if (!$this->sudo->requiresMicrosoft()) {
             return;
         }
+
         $lang = $GLOBALS['LANG'] ?? null;
         if (!$lang instanceof LanguageService) {
             return;
         }
+
         $labels = [];
-        foreach (['verify', 'pending', 'denied', 'popupBlocked', 'explanation'] as $key) {
-            $labels[$key] = $lang->sL('LLL:EXT:lex_entra_identity/Resources/Private/Language/locallang_sudo.xlf:' . $key);
+        foreach ([
+             'verify',
+             'pending',
+             'denied',
+             'popupBlocked',
+             'explanation',
+             'cancel',
+             'cancelled',
+             'expired',
+             'verifying',
+             'popupUnavailable'
+         ] as $key) {
+            $labels[$key] = $lang->sL(
+                'LLL:EXT:lex_entra_identity/Resources/Private/Language/locallang_sudo.xlf:' . $key
+            );
         }
+
         $this->page->addInlineSettingArray('LexEntraSudo', [
             'start' => (string)$this->uriBuilder->buildUriFromRoute('ajax_lex_entra_identity_sudo_start'),
             'finish' => (string)$this->uriBuilder->buildUriFromRoute('ajax_lex_entra_identity_sudo_finish'),
             'labels' => $labels,
         ]);
+
         $this->page->loadJavaScriptModule('@lex/lex-entra-identity/backend/security/sudo-mode.js');
     }
 }

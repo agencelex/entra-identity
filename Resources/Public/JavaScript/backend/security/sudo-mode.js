@@ -75,6 +75,11 @@ function attach(element) {
         button.className = 'btn btn-primary';
         button.textContent = config.labels.verify;
 
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.className = 'btn btn-default ms-2 d-none';
+        cancelButton.textContent = config.labels.cancel;
+
         // An explanation text/ instructions
         const explanation = document.createElement('p');
         explanation.textContent = config.labels.explanation;
@@ -87,13 +92,24 @@ function attach(element) {
         // Wrap explanation, button and status with a DIV container
         const wrapper = document.createElement('div');
         wrapper.className = 'mt-3';
-        wrapper.append(explanation, button, status);
+        wrapper.append(explanation, button, cancelButton, status);
 
-        state = { form, button, status, wrapper, busy: false };
+        state = {
+            form,
+            button,
+            cancelButton,
+            status,
+            wrapper,
+            busy: false,
+            cancelPending: null,
+        };
+
         states.set(element, state);
 
         // When the user clicks the button, start the Microsoft verification process
         button.addEventListener('click', () => verify(element, state));
+
+        cancelButton.addEventListener('click', () => { state.cancelPending?.(); });
     }
 
     // Add our container at the end of the form if it was not already appended
@@ -164,28 +180,36 @@ async function verify(element, state) {
 
             window.addEventListener('message', onMessage);
 
-            let closedAt = 0;
+            state.cancelPending = () => { reject(new Error('Cancelled')); };
+            state.cancelButton.classList.remove('d-none');
+
+            let popupUnavailable = false;
 
             // Check every 250ms if the popup is closed or if the element is destroyed.
             timer = window.setInterval(() => {
-                try {
-                    if (!element.isConnected || element.useInstallToolPassword) reject(new Error('Cancelled'));
-
-                    // If COOP is active, accessing ".closed" could raise an exception or return true
-                    if (!popup || popup.closed) {
-                        //console.log('Sudo Mode popup closed either manually or by Microsoft.');
-
-                        closedAt ||= Date.now();
-                        if (Date.now() - closedAt > 1000) reject(new Error('Closed'));
-                    }
-                } catch (e) {
-                    // A security exception means the popup is alive but at Microsoft (COOP blocking)
-                    // We do nothing, the authentication process is proceeding at Microsoft!
-                    //console.log('Sudo Mode popup closed but not yet closed by Microsoft', e);
-                    //reject(error);
+                if (!element.isConnected
+                    || !state.form.isConnected
+                    || element.useInstallToolPassword
+                    || states.get(element) !== state
+                ) {
+                    reject(new Error('Cancelled'));
+                    return;
                 }
 
-            }, 250);
+                if (popupUnavailable) {
+                    return;
+                }
+
+                try {
+                    popupUnavailable = popup.closed;
+                } catch {
+                    popupUnavailable = true;
+                }
+
+                if (popupUnavailable) {
+                    state.status.textContent = config.labels.popupUnavailable;
+                }
+            }, 500);
 
             // Expire after 5 minutes.
             deadline = window.setTimeout(() => reject(new Error('Expired')), 300000);
@@ -197,6 +221,13 @@ async function verify(element, state) {
 
         // Wait for the code to come.
         const code = await result;
+
+        state.cancelPending = null;
+        state.cancelButton.classList.add('d-none');
+        state.status.textContent = config.labels.verifying;
+
+        window.clearInterval(timer);
+        window.clearTimeout(deadline);
 
         // Get a proof from the backend
         const resultData = await post(config.finish, { state: start.state, code });
@@ -221,9 +252,19 @@ async function verify(element, state) {
             password.value = '';
         }
         state.status.textContent = '';
-    } catch(e) {
-        state.status.textContent = config.labels.denied;
-        Notification.error(NOTIFICATION_TITLE, config.labels.denied + ' - ' + e.message);
+    } catch (e) {
+        if (e.message === 'Cancelled') {
+            state.status.textContent = config.labels.cancelled;
+        } else if (e.message === 'Expired') {
+            state.status.textContent = config.labels.expired;
+        } else {
+            state.status.textContent = config.labels.denied;
+
+            Notification.error(
+                NOTIFICATION_TITLE,
+                config.labels.denied
+            );
+        }
     } finally {
         if (onMessage) {
             window.removeEventListener('message', onMessage);
@@ -231,6 +272,9 @@ async function verify(element, state) {
 
         window.clearInterval(timer);
         window.clearTimeout(deadline);
+
+        state.cancelPending = null;
+        state.cancelButton.classList.add('d-none');
 
         try {
             popup.close();

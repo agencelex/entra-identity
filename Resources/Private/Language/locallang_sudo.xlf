@@ -2,11 +2,36 @@
 <xliff version="1.2">
   <file source-language="en" datatype="plaintext" original="messages" product-name="lex_entra_identity">
     <body>
-      <trans-unit id="verify"><source>Verify with Microsoft</source></trans-unit>
-      <trans-unit id="pending"><source>Complete the verification in the Microsoft window.</source></trans-unit>
-      <trans-unit id="denied"><source>Verification failed or was cancelled. Try again or sign in again.</source></trans-unit>
-      <trans-unit id="popupBlocked"><source>Allow popups for this site and try again.</source></trans-unit>
-      <trans-unit id="explanation"><source>Confirm your identity with Microsoft before continuing this sensitive operation.</source></trans-unit>
+      <trans-unit id="verify">
+        <source>Verify with Microsoft</source>
+      </trans-unit>
+      <trans-unit id="pending">
+        <source>Complete the verification in the Microsoft window. If you closed that window, cancel the current verification and try again.</source>
+      </trans-unit>
+      <trans-unit id="cancel">
+        <source>Cancel verification</source>
+      </trans-unit>
+      <trans-unit id="cancelled">
+        <source>Verification cancelled. You can try again.</source>
+      </trans-unit>
+      <trans-unit id="expired">
+        <source>The verification request has expired. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="verifying">
+        <source>Validating your Microsoft authentication...</source>
+      </trans-unit>
+      <trans-unit id="popupUnavailable">
+        <source>The Microsoft window may have been closed or become inaccessible to TYPO3. If you are still signing in, continue in the Microsoft window. Otherwise, cancel the verification and try again.</source>
+      </trans-unit>
+      <trans-unit id="denied">
+        <source>Verification failed or was cancelled. Try again or sign in again.</source>
+      </trans-unit>
+      <trans-unit id="popupBlocked">
+        <source>Allow popups for this site and try again.</source>
+      </trans-unit>
+      <trans-unit id="explanation">
+        <source>Confirm your identity with Microsoft before continuing this sensitive operation.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>
