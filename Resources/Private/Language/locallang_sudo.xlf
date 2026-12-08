@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2">
+  <file source-language="en" datatype="plaintext" original="messages" product-name="lex_entra_identity">
+    <body>
+      <trans-unit id="verify"><source>Verify with Microsoft</source></trans-unit>
+      <trans-unit id="pending"><source>Complete the verification in the Microsoft window.</source></trans-unit>
+      <trans-unit id="denied"><source>Verification failed or was cancelled. Try again or sign in again.</source></trans-unit>
+      <trans-unit id="popupBlocked"><source>Allow popups for this site and try again.</source></trans-unit>
+      <trans-unit id="explanation"><source>Confirm your identity with Microsoft before continuing this sensitive operation.</source></trans-unit>
+    </body>
+  </file>
+</xliff>

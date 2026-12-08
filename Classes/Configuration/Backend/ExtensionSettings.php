@@ -40,6 +40,12 @@ readonly class ExtensionSettings extends AbstractExtensionSettings
         return $this->boolean('backend.hideUnlinkButtonToNonAdmins', true);
     }
 
+    public function getSudoModeStrategy(): string
+    {
+        $value = $this->get('backend.sudoMode.strategy', 'reauthentication');
+        return is_string($value) ? $value : '';
+    }
+
     public function getDirectorySyncSettings(): DirectorySyncSettings
     {
         return $this->directorySyncSettings;

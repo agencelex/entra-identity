@@ -7,5 +7,7 @@ LEX Identity & Access
    Overview
    Capabilities
    Settings
+   SudoMode
+   Developer/SudoModeStrategy
    OperatingPresets
    Changelog

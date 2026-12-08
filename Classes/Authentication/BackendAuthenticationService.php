@@ -142,7 +142,7 @@ class BackendAuthenticationService extends AbstractAuthenticationService
     /**
      * @throws RouteNotFoundException
      * @throws SessionNotCreatedException
-     * @throws Exception
+     * @throws Exception|\Doctrine\DBAL\Exception
      */
     protected function verifyAndGetBackendUser(string $code, string $state, ServerRequestInterface $request): ?array
     {
@@ -215,6 +215,7 @@ class BackendAuthenticationService extends AbstractAuthenticationService
             $this->remoteUser = null;
         } elseif ($decision !== null && $decision->granted) {
             $this->eventDispatcher->dispatch(new FreshAuthenticationGrant([
+                'backendUserUid' => (int)$typo3User['uid'],
                 'tenantId' => $identity->tenantId,
                 'objectId' => $identity->objectId,
                 'roles' => $decision->validRoles,

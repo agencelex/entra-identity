@@ -78,3 +78,9 @@ What TYPO3 stores
      - One audit row per directory run.
      - 1.0.0
 
+
+Sensitive backend operations
+============================
+
+The extension integrates with TYPO3 Sudo Mode without disabling the native
+verification. See :ref:`sudo-mode` for registration and testing instructions.

@@ -44,6 +44,14 @@ Backend sign-in
      - 180
      - How long after logout the login page stays on TYPO3 before an automatic redirect to Microsoft. The minimum applied at logout is 10 seconds. Used with :ref:`presets-break-glass`.
 
+Sudo Mode
+=========
+
+``backend.sudoMode.strategy`` defaults to ``reauthentication``. Select
+``native`` to require TYPO3's native password verification instead. Local and
+recovery sessions always keep native verification. See :ref:`sudo-mode` for
+Entra setup, security boundaries and the extension strategy contract.
+
 .. _settings-directory:
 
 Directory synchronization

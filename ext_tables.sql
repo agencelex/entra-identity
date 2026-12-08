@@ -80,6 +80,16 @@ CREATE TABLE tx_lexentraidentity_be_sync_run (
 );
 
 #
-# Shared authorization decision for one Entra-managed backend user.
-# One row per backend user. generation is the optimistic concurrency token.
+# Temporary Sudo authentication challenges and proofs; no access/ID tokens are stored.
+# The primary key supports atomic one-time consumption across web nodes.
 #
+CREATE TABLE tx_lexentraidentity_sudo_challenge (
+    identifier varchar(64) DEFAULT '' NOT NULL,
+    binding varchar(64) DEFAULT '' NOT NULL,
+    kind varchar(16) DEFAULT '' NOT NULL,
+    payload text NOT NULL,
+    expires int(11) unsigned DEFAULT '0' NOT NULL,
+
+    PRIMARY KEY (identifier),
+    KEY expires (expires)
+);

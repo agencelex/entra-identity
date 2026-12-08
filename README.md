@@ -16,6 +16,10 @@ Configure a tenant-specific Microsoft Entra application, redirect URI, client cr
 
 See Documentation/Index.rst and the external qualification report. The lightweight PHPUnit Functional suite uses mocks, not a booted TYPO3 instance. Run `composer test:php:unit`, `composer test:php:functional`, `composer analyse` after resolving dependencies.
 
-## Sudo Mode security
+## Sudo Mode
 
-The original unconditional Sudo bypass is not registered in this candidate. Native TYPO3 verification remains mandatory. Entra-created accounts with an unknown local password may be unable to perform protected operations. A session-bound Entra step-up flow requires separate implementation and qualification; do not deploy this candidate until the administrative workflow is validated.
+Interactive Microsoft reauthentication is available for newly established
+Microsoft backend sessions. Configure the additional HTTPS callback URI and
+the ID-token `auth_time` optional claim, then test the native Sudo workflows
+with a real tenant. Local/recovery authentication stays native. See
+[the Sudo Mode documentation](Documentation/SudoMode.rst).

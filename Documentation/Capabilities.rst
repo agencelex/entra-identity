@@ -134,3 +134,9 @@ Platform
 ========
 
 Version 1.0.0 declared TYPO3 13.4. Version 2.0.0 supports TYPO3 13.4 and TYPO3 14.3 or later, on PHP 8.3 or later. The package name is ``lex/lex-entra-identity``.
+
+Sudo Mode reauthentication
+==========================
+
+Microsoft-authenticated backend sessions can use interactive Microsoft identity
+verification for native TYPO3 Sudo Mode. See :ref:`sudo-mode` for requirements.

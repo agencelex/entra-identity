@@ -231,3 +231,10 @@ Some organizations want a backend user to appear the moment a person with the ri
 In 1.0.0 this path could also drop the person into ``defaultGroupUids`` when they had no mapped role. In 2.0.0 that fallback does not exist. Create the role map first.
 
 This path does not see the mass-disable ceilings at the moment of creation, because creation happens for one person, inside the login. Keep the directory job enabled with ``disableMissingUsers`` when you are ready for leavers to be disabled. Session governance, once on, still applies to the session they just opened: the next reconciliation records the grant, and a later withdrawal closes it under the 2.0.0 rules.
+
+Sudo Mode
+=========
+
+Before enforcing Microsoft-only sign-in, test Sudo Mode with a fresh Entra
+session and test native verification with a local recovery account. See
+:ref:`sudo-mode`. Do not remove the recovery account or disable Sudo Mode.

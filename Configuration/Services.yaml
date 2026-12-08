@@ -44,5 +44,7 @@ services:
         public: true
 
 
+    Lex\Entra\Identity\Security\SudoMode\Strategy\SudoModeStrategyInterface: '@Lex\Entra\Identity\Security\SudoMode\Strategy\ReauthenticationStrategy'
+
     Lex\Entra\Identity\Service\TYPO3\Dto\Synchronization\NullSynchronizationExtension: ~
     Lex\Entra\Identity\Service\TYPO3\Dto\Synchronization\SynchronizationExtension: '@Lex\Entra\Identity\Service\TYPO3\Dto\Synchronization\NullSynchronizationExtension'

@@ -60,6 +60,11 @@ backend {
     # cat=backend/090/90; type=int; label=Logout cooldown: The length of time after logging out during which you are not automatically redirected to Microsoft to log in. In other words, this setting allows for a local logout during this period.
     logoutCooldownInSeconds = 180
 
+    sudoMode {
+        # cat=backend/095/95; type=options[Microsoft Entra reauthentication=reauthentication,Native TYPO3 verification=native]; label=Sudo Mode authentication strategy
+        strategy = reauthentication
+    }
+
     directorySync {
         # cat=backend/200/200; type=boolean; label=Enable directory synchronization
         enable = 0

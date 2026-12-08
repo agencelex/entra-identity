@@ -15,4 +15,14 @@ final class SudoModeIsolationTest extends TestCase
             }
         }
     }
+    public function testSudoRoutesRequireAuthenticationExceptForCallbackRelay(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $routes = require $root . '/Configuration/Backend/Routes.php';
+        $ajax = require $root . '/Configuration/Backend/AjaxRoutes.php';
+        self::assertSame('public', $routes['lex_entra_identity_sudo_callback']['access']);
+        self::assertArrayNotHasKey('access', $ajax['lex_entra_identity_sudo_start']);
+        self::assertArrayNotHasKey('access', $ajax['lex_entra_identity_sudo_finish']);
+        self::assertStringContainsString('PRIMARY KEY (identifier)', file_get_contents($root . '/ext_tables.sql'));
+    }
 }
