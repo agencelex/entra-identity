@@ -2,7 +2,9 @@
 
 namespace Lex\Entra\Identity\Controller\Backend;
 
+use Lex\Entra\Identity\Security\SudoMode\SudoModeAuditLogger;
 use Lex\Entra\Identity\Security\SudoMode\SudoModeAuthenticationService;
+use Lex\Entra\Identity\Security\SudoMode\SudoModeDeniedException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
@@ -15,7 +17,11 @@ use TYPO3\CMS\Core\Security\ContentSecurityPolicy\Directive;
 #[Autoconfigure(public: true)]
 final readonly class SudoModeController
 {
-    public function __construct(private SudoModeAuthenticationService $sudo, private UriBuilder $uriBuilder) {}
+    public function __construct(
+        private SudoModeAuthenticationService $sudo,
+        private UriBuilder $uriBuilder,
+        private SudoModeAuditLogger $audit,
+    ) {}
 
     public function start(ServerRequestInterface $request): ResponseInterface
     {
@@ -27,6 +33,7 @@ final readonly class SudoModeController
             $claim = is_array($body) && is_string($body['claim'] ?? null) ? $body['claim'] : '';
             $callback = (string)$this->uriBuilder->buildUriFromRoute('lex_entra_identity_sudo_callback', [], UriBuilder::ABSOLUTE_URL);
             if (!str_starts_with($callback, 'https://')) {
+                $this->audit->denied('start_denied', new SudoModeDeniedException('https_required'));
                 throw new \RuntimeException('HTTPS is required for Microsoft Sudo.');
             }
             return $this->json($this->sudo->start($claim, $callback));
@@ -45,8 +52,8 @@ final readonly class SudoModeController
             $state = is_array($body) && is_string($body['state'] ?? null) ? $body['state'] : '';
             $code = is_array($body) && is_string($body['code'] ?? null) ? $body['code'] : '';
             return $this->json(['proof' => $this->sudo->finish($state, $code)]);
-        } catch (\Throwable $e) {
-            return $this->json(['error' => 'sudoDenied - ' . $e->getMessage()], 403);
+        } catch (\Throwable) {
+            return $this->json(['error' => 'sudoDenied'], 403);
         }
     }
 

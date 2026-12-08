@@ -63,6 +63,9 @@ backend {
     sudoMode {
         # cat=backend/095/95; type=options[Microsoft Entra reauthentication=reauthentication,Native TYPO3 verification=native]; label=Sudo Mode authentication strategy
         strategy = reauthentication
+
+        # cat=backend/095/96; type=options[Use native TYPO3 verification and log a warning=native,Refuse Sudo (strict)=refuse]; label=Sudo Mode for a linked account without a recorded Microsoft session origin
+        missingOriginPolicy = native
     }
 
     directorySync {

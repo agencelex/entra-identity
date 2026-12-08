@@ -49,7 +49,11 @@ Sudo Mode
 
 ``backend.sudoMode.strategy`` defaults to ``reauthentication``. Select
 ``native`` to require TYPO3's native password verification instead. Local and
-recovery sessions always keep native verification. See :ref:`sudo-mode` for
+recovery sessions always keep native verification.
+``backend.sudoMode.missingOriginPolicy`` (``native`` by default, or ``refuse``)
+decides what happens when a linked account has no recorded Microsoft session
+origin; native verification is then used with a logged warning, or refused.
+See :ref:`sudo-mode` for
 Entra setup, security boundaries and the extension strategy contract.
 
 .. _settings-directory:

@@ -13,12 +13,25 @@ final readonly class SudoModeVerifyListener
 {
     public function __construct(private SudoModeAuthenticationService $sudo) {}
 
+    /**
+     * @throws PropagateResponseException
+     */
     public function __invoke(SudoModeVerifyEvent $event): void
     {
-        // Native Install Tool and local account verification are never replaced.
-        if ($event->isUseInstallToolPassword() || !$this->sudo->requiresMicrosoft()) {
+        // The core's Install Tool password verification is never replaced.
+        if ($event->isUseInstallToolPassword()) {
             return;
         }
+        if (!$this->sudo->requiresMicrosoft()) {
+            // Local, break-glass, switched-user and unlinked accounts keep native verification.
+            // A linked account without a recorded Microsoft origin follows missingOriginPolicy (and is logged).
+            if ($this->sudo->allowsNativeVerification()) {
+                return;
+            }
+
+            $this->refuse();
+        }
+
         try {
             if ($this->sudo->verify($event->getPassword(), $event->getClaim()->id)) {
                 $event->setVerified(true);
@@ -27,6 +40,12 @@ final readonly class SudoModeVerifyListener
         } catch (\Throwable) {
             // Never allow an unavailable strategy or storage failure to downgrade authentication.
         }
+
+        $this->refuse();
+    }
+
+    private function refuse(): never
+    {
         // The core otherwise falls back to the local password after this event.
         throw new PropagateResponseException(new JsonResponse(['message' => 'invalidPassword'], 403), 1785700001);
     }

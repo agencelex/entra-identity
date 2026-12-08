@@ -5,13 +5,13 @@ namespace Lex\Entra\Identity\Service\MicrosoftEntra\Delegated;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Lex\Entra\Identity\Configuration\Backend\ExtensionSettings;
+use Lex\Entra\Identity\Security\SudoMode\SudoModeDeniedException;
 use Lex\Entra\Identity\Security\SudoMode\Strategy\SudoModeStrategyInterface;
-use RuntimeException;
 use TYPO3\CMS\Core\Http\RequestFactory;
 
 final readonly class SudoModeOidcService
 {
-    private const ENTRA_IAT_TOLERANCE = 360;
+    private const int ENTRA_IAT_TOLERANCE = 360;
 
     public function __construct(private ExtensionSettings $settings, private RequestFactory $http) {}
 
@@ -47,27 +47,8 @@ final readonly class SudoModeOidcService
             ],
         ]);
         $jwt = $result['id_token'] ?? null;
-
-        /*
-        $payload = json_decode(
-            JWT::urlsafeB64Decode(explode('.', $jwt)[1]),
-            true
-        );
-
-        error_log('SUDO TOKEN RECEIVED: ' . json_encode([
-                'now' => time(),
-                'iat' => $payload['iat'] ?? null,
-                'exp' => $payload['exp'] ?? null,
-                'nbf' => $payload['nbf'] ?? null,
-                'auth_time' => $payload['auth_time'] ?? null,
-                'remaining' => ($payload['exp'] ?? 0) - time(),
-                'jwt_timestamp' => JWT::$timestamp,
-                'jwt_leeway' => JWT::$leeway,
-            ]));
-        */
-
         if (!is_string($jwt) || strlen($jwt) > 65536) {
-            throw new RuntimeException('Missing or invalid ID token.');
+            throw new SudoModeDeniedException('id_token_missing');
         }
         $jwks = $this->json($this->base() . '/discovery/v2.0/keys', 'GET');
         $issuer = $this->base() . '/v2.0';
@@ -78,22 +59,15 @@ final readonly class SudoModeOidcService
                     || $key['issuer'] === 'https://login.microsoftonline.com/{tenantid}/v2.0');
         });
 
-        /*
-        $payload = json_decode(
-            JWT::urlsafeB64Decode(explode('.', $jwt)[1]),
-            true
-        );
+        try {
+            $claims = (array)JWT::decode($jwt, JWK::parseKeySet(['keys' => array_values($keys)], 'RS256'));
+        } catch (\UnexpectedValueException|\DomainException|\InvalidArgumentException $failure) {
+            // Bad signature, expired/not-yet-valid token, unknown key or malformed JWT.
+            throw new SudoModeDeniedException('id_token_signature_invalid', $failure);
+        }
 
-        error_log('SUDO JWT DEBUG: ' . json_encode([
-                'server_time' => gmdate('c'),
-                'issued_at' => gmdate('c', $payload['iat']),
-                'expires_at' => gmdate('c', $payload['exp']),
-                'delta_seconds' => $payload['exp'] - time(),
-            ]));
-        */
-
-        $claims = (array)JWT::decode($jwt, JWK::parseKeySet(['keys' => array_values($keys)], 'RS256'));
         $this->validateClaims($claims, $challenge, time());
+
         return $claims;
     }
 
@@ -118,7 +92,8 @@ final readonly class SudoModeOidcService
             || !is_int($iat) || !is_int($authTime) || !is_int($exp) || !is_int($nbf)
             || $exp <= $now || $nbf > $now || $iat > $now + 60 || $authTime > $now + 60
             || $iat < $created - self::ENTRA_IAT_TOLERANCE || $authTime < $created - 60 || $authTime > $iat + self::ENTRA_IAT_TOLERANCE || $exp <= $iat) {
-            throw new RuntimeException('ID token does not meet the Sudo authentication requirements.');
+
+            throw new SudoModeDeniedException('id_token_claims_invalid');
         }
     }
 
@@ -135,16 +110,17 @@ final readonly class SudoModeOidcService
             'headers' => ['Accept' => 'application/json'],
         ]);
         if ($response->getStatusCode() !== 200) {
-            throw new RuntimeException('Microsoft Entra request failed.');
+            throw new SudoModeDeniedException('idp_request_failed');
         }
         $raw = $response->getBody()->read(1048577);
         if (strlen($raw) > 1048576 || !$response->getBody()->eof()) {
-            throw new RuntimeException('Microsoft Entra response too large.');
+            throw new SudoModeDeniedException('idp_response_too_large');
         }
         $data = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
         if (!is_array($data)) {
-            throw new RuntimeException('Invalid Microsoft Entra response.');
+            throw new SudoModeDeniedException('idp_response_invalid');
         }
+
         return $data;
     }
 }

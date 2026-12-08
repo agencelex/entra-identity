@@ -36,4 +36,38 @@ final class AuthenticationOriginServiceTest extends TestCase
         $service = new AuthenticationOriginService($this->createMock(UserRepository::class), new ExtensionSettings([]));
         self::assertNull($service->get($user));
     }
+
+    public function testClassifyWithoutBackendSession(): void
+    {
+        unset($GLOBALS['BE_USER']);
+        $service = new AuthenticationOriginService($this->createMock(UserRepository::class), new ExtensionSettings([]));
+        self::assertSame(AuthenticationOriginService::STATE_NO_SESSION, $service->classify());
+    }
+
+    public function testClassifyLinkedAccountWithoutRecordedOriginIsMissing(): void
+    {
+        $repository = $this->createMock(UserRepository::class);
+        $repository->method('findIdentityByBackendUser')->willReturn(['be_user' => 7, 'tenant_id' => 't', 'object_id' => 'o']);
+        $user = $this->createMock(BackendUserAuthentication::class);
+        $user->user = ['username' => 'editor'];
+        $user->method('getUserId')->willReturn(7);
+        $user->method('getOriginalUserIdWhenInSwitchUserMode')->willReturn(null);
+        $session = $this->createMock(UserSession::class);
+        $session->method('getIdentifier')->willReturn('session');
+        $session->method('getUserId')->willReturn(7);
+        $session->method('isAnonymous')->willReturn(false);
+        $user->method('getSession')->willReturn($session);
+        $user->method('getSessionData')->willReturn(null);
+        $previous = $GLOBALS['BE_USER'] ?? null;
+        $GLOBALS['BE_USER'] = $user;
+        try {
+            $service = new AuthenticationOriginService($repository, new ExtensionSettings([]));
+            self::assertSame(AuthenticationOriginService::STATE_MISSING, $service->classify());
+        } finally {
+            unset($GLOBALS['BE_USER']);
+            if ($previous !== null) {
+                $GLOBALS['BE_USER'] = $previous;
+            }
+        }
+    }
 }

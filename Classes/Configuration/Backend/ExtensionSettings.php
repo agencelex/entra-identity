@@ -46,6 +46,12 @@ readonly class ExtensionSettings extends AbstractExtensionSettings
         return is_string($value) ? $value : '';
     }
 
+    public function getSudoModeMissingOriginPolicy(): string
+    {
+        $value = $this->get('backend.sudoMode.missingOriginPolicy', 'native');
+        return is_string($value) ? $value : '';
+    }
+
     public function getDirectorySyncSettings(): DirectorySyncSettings
     {
         return $this->directorySyncSettings;

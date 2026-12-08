@@ -34,6 +34,19 @@ Configuration
   Native means native password verification, not a bypass. Changes require
   a cache flush and backend reload. A locally authenticated recovery account
   should be tested before enabling the Sudo feature in production.
+* ``backend.sudoMode.missingOriginPolicy`` is ``native`` (default) or
+  ``refuse``. It applies only to an account that is linked to Microsoft Entra,
+  is not a protected (break-glass or CLI) account, and whose current session has
+  no recorded Microsoft origin: a session opened before the upgrade, a local
+  login, a session that completed TYPO3-native MFA in a later request, or a
+  rotated session ID. With ``native`` the core's password verification proceeds,
+  as before, and a warning is logged. With ``refuse`` the verification is
+  denied. Any other value is treated as ``refuse``. Local accounts that are not
+  linked, protected accounts, switched-user sessions, the Install Tool password
+  and the ``native`` strategy are never affected. Use ``refuse`` once the
+  Microsoft sign-in has been validated and every linked account is expected to
+  sign in through Microsoft; a linked administrator who must keep a local
+  password should be listed as a protected account.
 
 User experience
 ---------------
@@ -47,6 +60,31 @@ unavailable, the user cancels or a proof fails, no Microsoft grant is issued.
 If the session expires, the identity is unlinked or its recognized roles have
 changed since sign-in, sign in again. Native Install Tool verification remains
 available only as permitted by TYPO3.
+
+Audit log
+---------
+
+Every Sudo decision is written to the TYPO3 log through PSR-3, with the channel
+of the class that logs it (``Lex.Entra.Identity.Security.SudoMode...``).
+Route the whole family with ``$GLOBALS['TYPO3_CONF_VARS']['LOG']['Lex']['Entra']['Identity']``
+(for example to a ``FileWriter``). Each record has an ``event`` and, when
+known, ``be_user``, ``tenant_id``, ``object_id``, ``policy``, ``reason`` and the
+client address ``remote_addr``. Treat the log as personal data.
+
+* ``start_succeeded``, ``finish_succeeded``, ``verify_succeeded``: information.
+* ``start_denied``, ``finish_denied``, ``verify_denied``: warning with a
+  ``reason`` such as ``challenge_unknown_or_expired`` (expired or replayed),
+  ``id_token_signature_invalid``, ``id_token_claims_invalid``, ``roles_changed``,
+  ``admin_role_withdrawn``, ``identity_unlinked``, ``proof_unknown_or_expired``
+  or ``not_a_proof``. An unexpected failure is an error with
+  ``reason=internal_error`` and the exception class only.
+* ``native_fallback_used``, ``native_fallback_refused``: warning, see
+  ``missingOriginPolicy``. ``native_fallback_check_failed``: the session could
+  not be classified; the configured policy then decides.
+
+Authorization codes, proofs, state values, PKCE verifiers, nonces, tokens and
+exception messages are never logged. Logging is best effort: a log failure never
+changes the outcome of a verification.
 
 Security boundaries
 -------------------

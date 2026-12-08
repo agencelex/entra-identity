@@ -7,6 +7,7 @@ use Lex\Entra\Identity\Configuration\Backend\ExtensionSettings;
 use Lex\Entra\Identity\Configuration\Backend\SudoModeSettings;
 use Lex\Entra\Identity\Domain\Repository\Backend\UserRepository;
 use Lex\Entra\Identity\EventListener\Backend\SudoModeVerifyListener;
+use Lex\Entra\Identity\Security\SudoMode\SudoModeAuditLogger;
 use Lex\Entra\Identity\Security\SudoMode\SudoModeAuthenticationService;
 use Lex\Entra\Identity\Security\SudoMode\SudoModeChallengeStore;
 use Lex\Entra\Identity\Security\SudoMode\Strategy\ReauthenticationStrategy;
@@ -15,6 +16,7 @@ use Lex\Entra\Identity\Service\TYPO3\Backend\AppRoleAccessService;
 use Lex\Entra\Identity\Session\AuthenticationOriginService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessClaim;
 use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessStorage;
 use TYPO3\CMS\Backend\Security\SudoMode\Access\ServerRequestInstruction;
@@ -102,7 +104,8 @@ final class SudoModeVerifyListenerTest extends TestCase
         return new SudoModeVerifyListener(new SudoModeAuthenticationService(
             new SudoModeSettings($settings), new AuthenticationOriginService($repository, $settings),
             new SudoModeChallengeStore($pool), new SudoModeOidcService($settings, $this->createMock(RequestFactory::class)),
-            $this->createMock(AppRoleAccessService::class), $claims, new ReauthenticationStrategy()
+            $this->createMock(AppRoleAccessService::class), $claims, new ReauthenticationStrategy(),
+            new SudoModeAuditLogger(new NullLogger())
         ));
     }
 

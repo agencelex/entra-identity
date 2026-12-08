@@ -9,7 +9,14 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 
 final readonly class AuthenticationOriginService
 {
-    private const KEY = 'lex_entra_identity_sudo_origin';
+    private const string KEY = 'lex_entra_identity_sudo_origin';
+
+    public const string STATE_NO_SESSION = 'no_session';
+    public const string STATE_SWITCHED_USER = 'switched_user';
+    public const string STATE_PROTECTED_ACCOUNT = 'protected_account';
+    public const string STATE_NOT_LINKED = 'not_linked';
+    public const string STATE_RECORDED = 'recorded';
+    public const string STATE_MISSING = 'origin_missing';
 
     public function __construct(private UserRepository $users, private ExtensionSettings $settings) {}
 
@@ -23,6 +30,33 @@ final readonly class AuthenticationOriginService
             return null;
         }
         return $user;
+    }
+
+    /**
+     * Why Microsoft Sudo does or does not apply to the current backend session.
+     *
+     * STATE_MISSING is the one that matters: the account is linked to Entra and is not a protected
+     * (break-glass/CLI) account, yet this session carries no valid Microsoft origin marker
+     * (session opened before the upgrade, locally authenticated, TYPO3-native MFA step, rotated session ID).
+     */
+    public function classify(): string
+    {
+        $user = $GLOBALS['BE_USER'] ?? null;
+        if (!$user instanceof BackendUserAuthentication || !$user->getUserId()
+            || $user->getSession()->isAnonymous() || $user->getSession()->getUserId() !== $user->getUserId()) {
+            return self::STATE_NO_SESSION;
+        }
+        if ($user->getOriginalUserIdWhenInSwitchUserMode()) {
+            return self::STATE_SWITCHED_USER;
+        }
+        $uid = (int)$user->getUserId();
+        if ($this->settings->getDirectorySyncSettings()->isProtectedAccount($uid, (string)($user->user['username'] ?? ''))) {
+            return self::STATE_PROTECTED_ACCOUNT;
+        }
+        if ($this->currentUser() !== null && $this->get($user) !== null) {
+            return self::STATE_RECORDED;
+        }
+        return $this->users->findIdentityByBackendUser($uid) === null ? self::STATE_NOT_LINKED : self::STATE_MISSING;
     }
 
     public function binding(BackendUserAuthentication $user): string
