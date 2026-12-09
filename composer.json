@@ -1,10 +1,25 @@
 {
     "name": "agencelex/entra-identity",
-    "description": "Beyond SSO. Connect. Provision. Synchronize.",
+    "description": "Lex Identity & Access for Microsoft Entra ID - Beyond SSO. Microsoft Entra ID (Azure AD) integration for TYPO3: backend authentication, automated user provisioning, role mapping, directory synchronization, account deactivation and Sudo reauthentication.",
     "type": "typo3-cms-extension",
     "license": "GPL-2.0-or-later",
     "keywords": [
-        "TYPO3"
+        "typo3",
+        "microsoft-entra-id",
+        "azure-ad",
+        "sso",
+        "oidc",
+        "oauth2",
+        "iam",
+        "identity-management",
+        "access-management",
+        "backend-authentication",
+        "user-provisioning",
+        "directory-synchronization",
+        "role-mapping",
+        "identity-lifecycle",
+        "sudo-mode",
+        "security"
     ],
     "homepage": "https://www.agencelex.com/",
     "authors": [

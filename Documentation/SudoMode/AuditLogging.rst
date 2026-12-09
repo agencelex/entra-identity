@@ -3,14 +3,16 @@
 Sudo audit logging
 ==================
 
-The Community Sudo integration attempts to record its decisions through PSR-3
-in the TYPO3 log (channel ``Lex.Entra.Identity.Security.SudoMode.SudoModeAuditLogger``).
-This is not an audit of all native TYPO3 Sudo decisions; a popup closed before
-server validation may have no final server-side decision event.
+Community records server-side Microsoft Sudo decisions through PSR-3
+using the TYPO3 log channel
+``Lex.Entra.Identity.Security.SudoMode.SudoModeAuditLogger``.
+The audit scope covers the extension’s verification flow, rather than every
+native TYPO3 Sudo decision. A popup closed before server validation may not
+produce a final server-side event. Logging operates on a best-effort basis.
 Route the whole family with ``$GLOBALS['TYPO3_CONF_VARS']['LOG']['Lex']['Entra']['Identity']``
 (for example to a ``FileWriter``). Configure the writer threshold to include
-INFO if successful decisions are required in the audit trail; otherwise the
-writer may discard them. Each record has an ``event`` and, when
+INFO to retain successful verification decisions alongside warnings and
+errors in the audit trail. Each record has an ``event`` and, when
 known, ``be_user``, ``tenant_id``, ``object_id``, ``policy``, ``reason`` and the
 client address ``remote_addr``. Fallback records can also include
 ``origin_state`` and ``fallback_policy``. Treat the log as personal data.

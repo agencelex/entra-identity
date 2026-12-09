@@ -9,9 +9,9 @@
  */
 
 $EM_CONF[$_EXTKEY] = [
-    'title'                 => 'Lex Identity & Access',
-    'description'           => 'Beyond SSO. Connect. Provision. Synchronize.',
-    'category'              => 'plugin',
+    'title'                 => 'Lex Identity & Access for Microsoft Entra ID',
+    'description'           => 'Beyond SSO. Microsoft Entra ID (Azure AD) integration for TYPO3: backend authentication, automated user provisioning, role mapping, directory synchronization, account deactivation and Sudo reauthentication.',
+    'category'              => 'misc',
     'version'               => '2.0.0',
     'state'                 => 'stable',
     'author'                => 'Lex Dev',

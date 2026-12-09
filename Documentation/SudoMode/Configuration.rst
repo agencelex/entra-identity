@@ -26,10 +26,10 @@ Configure Sudo Mode
 * ``backend.sudoMode.missingOriginPolicy`` is ``native`` (default) or
   ``refuse``. It applies only to an account that is linked to Microsoft Entra,
   is not a protected (break-glass or CLI) account, and whose current session has
-  no recorded Microsoft origin: a session opened before the upgrade, a local
+  no recorded Microsoft origin: a session opened before enabling origin tracking, a local
   login, a session that completed TYPO3-native MFA in a later request, or a
-  rotated session ID. With ``native`` the core's password verification proceeds,
-  as before, and a warning is logged. With ``refuse`` the verification is
+  rotated session ID. With ``native`` the core's native password verification proceeds
+  and a warning is logged. With ``refuse`` the verification is
   denied. Any other value is treated as ``refuse``. Local accounts that are not
   linked, protected accounts, switched-user sessions, the Install Tool password
   and the ``native`` strategy are never affected. Use ``refuse`` once the

@@ -8,7 +8,7 @@ One-time cutover of unlinked accounts
 
 Before cutover, back up the database and review a current account inventory. Link accounts that must remain managed; identify protected UID(s) or username(s), test recovery, and confirm the complete Entra population. The cutover targets unlinked accounts absent from the assignment set by username/email; matching local accounts are retained for explicit linking.
 
-Enable ``backend.directorySync.disableUnlinkedUsers``. Run an audit with ``--disable-unlinked`` (without ``--apply``), inspect the planned changes and review safeguards. The disabled counter includes projected changes from the unlinked phase, even for an audit; no account is written without ``--apply``. A nonempty protected UID/name list satisfies the code gate but does not prove that a working recovery account exists. Verify it independently. Only after approval:
+Enable ``backend.directorySync.disableUnlinkedUsers``. Run an audit with ``--disable-unlinked`` (without ``--apply``), inspect the planned changes and review safeguards. The disabled counter includes projected changes from the unlinked phase, even for an audit; no account is written without ``--apply``. The configuration guard requires at least one protected UID or username. Confirm that the identifiers refer to real recovery accounts and test their native sign-in independently before authorizing cutover. Only after approval:
 
 ..  code-block:: bash
 

@@ -3,7 +3,7 @@
 Security review and deployment validation
 =========================================
 
-Collect evidence in the actual supported TYPO3 release, tenant and browser environment. Use isolated test users; avoid destructive tests in production. The following is a verification checklist, not a claim that the reader's environment has already passed.
+Use this deployment acceptance checklist to collect evidence for your organization’s TYPO3 release, Microsoft tenant and browser configuration. Perform potentially destructive tests with isolated test accounts in a non-production environment. Record the results for operational handover and security review.
 
 ..  list-table::
     :header-rows: 1

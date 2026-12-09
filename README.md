@@ -8,6 +8,8 @@ Integrate Microsoft Entra ID (formerly Azure AD) with the TYPO3 backend. Automat
 
 **Free and open source · GPL-2.0-or-later · TYPO3 backend only**
 
+**One identity platform. Two levels of control.** Community manages the identity and account lifecycle; Premium extends this foundation to Continuous Access Governance and a Conditional Access Strategy for sensitive operations. [Compare editions](Documentation/Premium/Compare.rst).
+
 ## Why LEX Identity & Access?
 
 - Microsoft Entra backend sign-in with tenant-specific identity binding.
@@ -77,6 +79,6 @@ composer test:php:functional
 composer analyse
 ```
 
-The qualification workflow covers TYPO3 13.4 and 14.3 with PHP 8.3, 8.4 and 8.5, subject to Composer resolution. See [GitHub Actions](https://github.com/agencelex/entra-identity/actions/workflows/qualification.yml) for the results of the exact commit. The lightweight functional suite uses mocks; validate the real TYPO3 and Microsoft tenant integration separately. See the [security checklist](Documentation/Security/Validation.rst).
+The automated qualification workflow targets TYPO3 13.4 and 14.3 across PHP 8.3, 8.4 and 8.5, subject to Composer dependency resolution. Consult [GitHub Actions](https://github.com/agencelex/entra-identity/actions/workflows/qualification.yml) for commit-specific results. Unit and lightweight functional tests, including mock-based scenarios, complement PHPStan static analysis. Use the [security and deployment acceptance checklist](Documentation/Security/Validation.rst) to validate the integration against your TYPO3 installation and Microsoft tenant.
 
 Developed and maintained by [Agence Lex](https://www.agencelex.com/). Independent integration; not affiliated with or endorsed by Microsoft.

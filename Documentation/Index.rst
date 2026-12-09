@@ -14,6 +14,7 @@ Automate account provisioning, synchronize application roles and managed
 permissions, and manage the account lifecycle with operational safeguards.
 Community is free and open source. Premium extends this foundation with
 Continuous Access Governance and a Conditional Access Strategy.
+:ref:`Compare editions and choose your level of control <lex-premium-compare>`.
 
 ..  list-table::
     :header-rows: 1
@@ -181,7 +182,7 @@ Go beyond identity management
 
         Extend identity management to active session governance.
 
-        ..  card-footer:: :ref:`Read more <lex-premium-governance>`
+        ..  card-footer:: :ref:`Explore access governance <lex-premium-governance>`
             :button-style: btn btn-secondary stretched-link
 
     ..  card:: Compare editions
@@ -192,7 +193,7 @@ Go beyond identity management
 
         Choose the level of control that fits your requirements.
 
-        ..  card-footer:: :ref:`Read more <lex-premium-compare>`
+        ..  card-footer:: :ref:`Compare Community and Premium <lex-premium-compare>`
             :button-style: btn btn-secondary stretched-link
 
     ..  card:: Conditional Access Strategy
@@ -203,7 +204,7 @@ Go beyond identity management
 
         Apply advanced authentication requirements to sensitive operations.
 
-        ..  card-footer:: :ref:`Read more <lex-premium-conditionalaccess>`
+        ..  card-footer:: :ref:`Explore advanced authentication <lex-premium-conditionalaccess>`
             :button-style: btn btn-secondary stretched-link
 
     ..  card:: Upgrade to Premium
@@ -214,7 +215,7 @@ Go beyond identity management
 
         Evaluate the integration path and professional assistance.
 
-        ..  card-footer:: :ref:`Read more <lex-premium-upgrade>`
+        ..  card-footer:: :ref:`Explore the upgrade path <lex-premium-upgrade>`
             :button-style: btn btn-secondary stretched-link
 
 

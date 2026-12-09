@@ -26,10 +26,11 @@ bindings, and short-lived PKCE verifiers but no ID, access or refresh tokens.
 
 The popup relays the authorization code and state to the original opener using
 the callback origin as the target origin. The receiving JavaScript checks the
-origin, window source, message type and matching state before continuing. The authenticated backend exchanges the code server-side. No tokens are
+origin, window source, message type and matching state before continuing.
+The authenticated backend exchanges the code server-side. No tokens are
 returned to the browser. The public callback is a relay only and cannot issue a
-Sudo proof. The finish step also checks that the recognized roles and admin-role status
-match the recorded sign-in authorization and that the linked identity and
+Sudo proof. The finish step also checks that the recognized roles and
+admin-role status match the recorded sign-in authorization and that the linked identity and
 native claim are still valid. The verify step checks the session, identity,
 claim and policy before accepting a one-time proof. A valid proof does not
 provision, synchronize or switch users. This flow does not reset the recorded
@@ -37,15 +38,16 @@ initial sign-in authorization. The strategy cannot bypass
 common validation. Microsoft reauthentication does not guarantee a new MFA
 challenge; organizational policies determine the authentication method.
 
-The adapter is coupled to the native Sudo web component and the core's internal
-AccessStorage API. Test it with the actual browser and TYPO3 patch releases in
-use. Use the normal main backend frame; standalone Sudo pages not loaded through
+The adapter integrates with the native Sudo web component and TYPO3’s internal
+AccessStorage API. Include this integration in browser and TYPO3 patch-level
+acceptance tests. Use the normal main backend frame; standalone Sudo pages not loaded through
 that frame may not have the adapter. Origins that cannot be recorded in the same
 request as the successful login (e.g. additional TYPO3-native MFA completed in a
 subsequent request) are handled by ``missingOriginPolicy`` for linked,
-non-protected accounts: native password verification or refusal. The browser's
-popup and opener policies can prevent completion. The UI reports an ambiguous
-closed/inaccessible window without treating it as proof of cancellation.
+non-protected accounts: native password verification or refusal. Browser popup and opener policies can affect the verification flow. If the
+window appears closed or inaccessible, the interface prompts the user to
+review the Microsoft window rather than treating that signal as confirmation
+of cancellation.
 Users can cancel and retry; this cancels the client-side wait, not the stored
 server challenge immediately. The challenge remains bounded by its expiry,
 session binding and native claim checks. There is no automatic password
