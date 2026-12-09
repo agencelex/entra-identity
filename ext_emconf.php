@@ -9,7 +9,7 @@
  */
 
 $EM_CONF[$_EXTKEY] = [
-    'title'                 => 'LEX Identity & Access',
+    'title'                 => 'Lex Identity & Access',
     'description'           => 'Beyond SSO. Connect. Provision. Synchronize.',
     'category'              => 'plugin',
     'version'               => '2.0.0',

@@ -1,0 +1,3 @@
+..  This file is reserved for shared documentation substitutions.
+
+..  |product| replace:: Lex Identity & Access

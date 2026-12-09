@@ -1,0 +1,4 @@
+..  note::
+    **Policy-driven authentication with Premium**
+
+    Community provides Microsoft reauthentication for Sudo Mode. Premium adds a Conditional Access Strategy using Microsoft Entra authentication context to enforce additional organizational requirements for sensitive operations. See :ref:`lex-premium-conditionalaccess`.

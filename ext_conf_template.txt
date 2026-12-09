@@ -128,7 +128,7 @@ backend {
     }
 
     oauth2ClientProvider {
-        class = TheNetworg\\OAuth2\\Client\\Provider\\Azure\\Azure
+        class = TheNetworg\\OAuth2\\Client\\Provider\\Azure
         options {
             urlAPI = https://graph.microsoft.com/v1.0/
             defaultEndPointVersion = 2.0

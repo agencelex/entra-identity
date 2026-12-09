@@ -1,0 +1,4 @@
+..  note::
+    **Beyond account synchronization**
+
+    Community aligns backend accounts and managed permissions. Premium adds Continuous Access Governance to periodically validate authorizations and govern active backend sessions. See :ref:`lex-premium-index` and :ref:`lex-premium-governance`.

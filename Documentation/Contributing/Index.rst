@@ -1,0 +1,10 @@
+.. _lex-contributing-index:
+
+Support and contributing
+========================
+
+For integration assistance and Premium inquiries, `contact Agence Lex <https://www.agencelex.com/contact>`__. For a Community bug, use the repository's issue tracker when available. Include TYPO3/PHP version, extension version, reproduction steps and sanitized diagnostics. Do not publish secrets, identity details, tokens, session identifiers or exploit details in a public issue.
+
+For suspected security vulnerabilities, contact ``contact@agencelex.com`` privately with a minimal sanitized description and affected version; agree on disclosure coordination before publishing details. Do not test against systems you do not control.
+
+For documentation or code contributions, fork the Community repository, keep changes scoped and run Composer validation, unit/functional suites and PHPStan. The included lightweight functional suite uses mocks; it is not a booted TYPO3 integration test. Validate actual integration separately on both supported branches. For documentation, use the TYPO3 rendering toolchain and check links, navigation and accessibility. See the `TYPO3 documentation guide <https://docs.typo3.org/m/typo3/docs-how-to-document/main/en-us/>`__.

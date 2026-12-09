@@ -1,0 +1,4 @@
+..  note::
+    **Extend your integration**
+
+    The Community integration is the foundation for Premium. Compare the editions in :ref:`lex-premium-compare` or `contact Agence Lex <https://www.agencelex.com/contact>`__ to discuss your access governance requirements.
