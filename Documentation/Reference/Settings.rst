@@ -3,7 +3,7 @@
 Configuration reference
 =======================
 
-Settings are stored under ``$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['lex_entra_identity']``. The following defaults are from ``ext_conf_template.txt``; explicit stored settings are preferred. A missing key can follow a different code fallback, notably ``backend.disableDefaultLogin``. Treat booleans as 0/1 and flush caches after changes.
+Settings are stored under ``$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['lex_entra_identity']``. The following defaults are from ``ext_conf_template.txt``; explicit stored settings are preferred. The backend and directory setting fallbacks match the template defaults below except ``backend.disableDefaultLogin`` (true in code). Missing provider class falls back to the Azure base class; the provider options are passed through and scopes are required, not supplied by the settings accessor. Treat booleans as 0/1 and flush caches after changes.
 
 Backend authentication
 ----------------------
@@ -94,7 +94,7 @@ Directory synchronization
     * - ``backend.directorySync.disableUnlinkedUsers``
       - ``0``
       - Boolean
-      - Migration only; also requires apply and disable-unlinked flags and a configured protected account. Keep off normally.
+      - Migration only; requires disable-unlinked flag and configured protected account identifiers. In audit it projects disables; apply is required to write them. Keep off normally.
     * - ``backend.directorySync.reactivateManagedUsers``
       - ``1``
       - Boolean
@@ -166,7 +166,7 @@ OAuth client
     * - ``backend.oauth2ClientProvider.class``
       - ``TheNetworg\\OAuth2\\Client\\Provider\\Azure\\Azure``
       - Class string (template)
-      - Provider factory ultimately defaults to the Azure provider. Do not change without technical review; verify template class and resolver.
+      - The template string is not the actual base class. The resolver accepts an existing subclass of ``TheNetworg\OAuth2\Client\Provider\Azure``; otherwise it returns that base class. Leave the default unless a reviewed subclass is required.
     * - ``backend.oauth2ClientProvider.options.urlAPI``
       - ``https://graph.microsoft.com/v1.0/``
       - URL
@@ -174,7 +174,7 @@ OAuth client
     * - ``backend.oauth2ClientProvider.options.defaultEndPointVersion``
       - ``2.0``
       - String
-      - Provider endpoint version template key. Accessor also uses defaultEndpointVersion spelling; preserve actual provider option and verify customization.
+      - The provider receives the options array unchanged. The separate accessor reads defaultEndpointVersion (different capitalization) and falls back to the provider's v2.0 constant. Preserve the template option spelling when configuring the provider.
     * - ``backend.oauth2ClientProvider.options.scopes``
       - ``openid, profile, email, User.Read``
       - Array of strings

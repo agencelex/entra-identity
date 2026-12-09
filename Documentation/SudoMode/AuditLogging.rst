@@ -3,12 +3,17 @@
 Sudo audit logging
 ==================
 
-Every Sudo decision is written to the TYPO3 log through PSR-3, with the channel
-of the class that logs it (``Lex.Entra.Identity.Security.SudoMode...``).
+The Community Sudo integration attempts to record its decisions through PSR-3
+in the TYPO3 log (channel ``Lex.Entra.Identity.Security.SudoMode.SudoModeAuditLogger``).
+This is not an audit of all native TYPO3 Sudo decisions; a popup closed before
+server validation may have no final server-side decision event.
 Route the whole family with ``$GLOBALS['TYPO3_CONF_VARS']['LOG']['Lex']['Entra']['Identity']``
-(for example to a ``FileWriter``). Each record has an ``event`` and, when
+(for example to a ``FileWriter``). Configure the writer threshold to include
+INFO if successful decisions are required in the audit trail; otherwise the
+writer may discard them. Each record has an ``event`` and, when
 known, ``be_user``, ``tenant_id``, ``object_id``, ``policy``, ``reason`` and the
-client address ``remote_addr``. Treat the log as personal data.
+client address ``remote_addr``. Fallback records can also include
+``origin_state`` and ``fallback_policy``. Treat the log as personal data.
 
 * ``start_succeeded``, ``finish_succeeded``, ``verify_succeeded``: information.
 * ``start_denied``, ``finish_denied``, ``verify_denied``: warning with a
@@ -22,5 +27,8 @@ client address ``remote_addr``. Treat the log as personal data.
   not be classified; the configured policy then decides.
 
 Authorization codes, proofs, state values, PKCE verifiers, nonces, tokens and
-exception messages are never logged. Logging is best effort: a log failure never
-changes the outcome of a verification.
+exception messages are excluded by this audit logger. This does not cover
+web-server access logs, reverse proxies, browser traces or other application
+logs; callback query strings and verification requests must be handled as
+sensitive data there too. Logging is best effort: a log failure never changes
+the outcome of a verification.

@@ -15,7 +15,7 @@ Integrate Microsoft Entra ID (formerly Azure AD) with the TYPO3 backend. Automat
 - Explicit linking of existing accounts and just-in-time or scheduled user provisioning.
 - Profile and photo synchronization, controlled account deactivation and reactivation.
 - Audit mode, synchronization reports, notifications and recovery-account safeguards.
-- Microsoft reauthentication for native TYPO3 Sudo Mode.
+- Microsoft reauthentication for native TYPO3 Sudo Mode, with short-lived one-time proofs, decision logging and a configurable missing-session-origin policy.
 
 ## Install
 
@@ -77,6 +77,6 @@ composer test:php:functional
 composer analyse
 ```
 
-The lightweight functional suite uses mocks; validate the real TYPO3 and Microsoft tenant integration separately. See the [security checklist](Documentation/Security/Validation.rst).
+The qualification workflow covers TYPO3 13.4 and 14.3 with PHP 8.3, 8.4 and 8.5, subject to Composer resolution. See [GitHub Actions](https://github.com/agencelex/entra-identity/actions/workflows/qualification.yml) for the results of the exact commit. The lightweight functional suite uses mocks; validate the real TYPO3 and Microsoft tenant integration separately. See the [security checklist](Documentation/Security/Validation.rst).
 
 Developed and maintained by [Agence Lex](https://www.agencelex.com/). Independent integration; not affiliated with or endorsed by Microsoft.

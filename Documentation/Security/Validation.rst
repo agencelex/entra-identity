@@ -23,9 +23,9 @@ Collect evidence in the actual supported TYPO3 release, tenant and browser envir
     * - Deactivation and return
       - Test explicit account disabled separately from assignment/role withdrawal and reactivation.
     * - Sudo
-      - Success, cancellation, expired/replayed challenge/proof, wrong account/tenant, role change, linked-local origin policy, two browser tabs, native Install Tool and DataHandler replay.
+      - Success, cancellation, expired/replayed challenge/proof, wrong account/tenant, role change, linked-local origin policy, two browser tabs, native Install Tool and DataHandler replay; popup closed/inaccessible, cancel/retry, late callback and native grant expiry.
     * - Storage and logging
-      - Photo rejection, restricted data access, secret handling, audit routing and retention.
+      - Photo rejection and preservation, missing photo and delegated fetch failure, restricted data access, secret handling, INFO-level audit routing and retention.
     * - Cluster / load
       - Shared session and DB behavior, locks, response time and mass changes under representative load.
 

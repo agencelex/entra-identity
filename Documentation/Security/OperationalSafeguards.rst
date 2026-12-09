@@ -9,7 +9,7 @@ Missing-assignment and invalid-role candidates are combined into one managed-use
 
 Audit mode changes no backend user accounts or profile photos, but can write audit records and send mail. Concurrent directory commands use TYPO3 locking. Check the lock provider in a clustered deployment. Never assume a run is transactional across all users. Monitor both command status and the run record, and keep tested backups.
 
-Photo ingestion uses byte and dimension limits, MIME/header checks and GD re-encoding. The maximum raw size is 5 MiB, maximum dimension 2048 pixels and pixel limit 2048 × 2048. Only JPEG and PNG are accepted; re-encoding strips metadata and appended data. Invalid input is rejected rather than accepted as a photo. Review the storage access controls separately.
+Photo ingestion uses byte and dimension limits, MIME/header checks and GD re-encoding. The maximum raw size is 5 MiB, maximum dimension 2048 pixels and pixel limit 2048 × 2048. Only JPEG and PNG are accepted; re-encoding strips metadata and appended data. Invalid input is rejected and the current local photo is retained. A null photo result is treated as absence and can remove the existing local avatar. The application synchronization path handles HTTP 404 as absence and reports other thrown errors; the delegated photo service also returns null for caught transport or identity-provider errors, which can remove an avatar even when Microsoft has not actually removed the photo. Review the storage access controls separately and test this failure case before relying on photo preservation.
 
 ..  list-table::
     :header-rows: 1

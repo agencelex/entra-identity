@@ -11,6 +11,8 @@ Directory and profile synchronization issues
 
 **Disable phase blocked:** review errors, actual population, both limits and requested flags. Do not simply increase limits. Explicitly disabled Entra accounts can be handled in the update path even without a missing-user flag.
 
-**No photo:** check Microsoft photo availability, delegated/app permission, valid image type and limits, FAL storage and logs. **No mail:** verify recipients, valid sender, transport and issue/notify conditions. Inspect the audit row even if the CLI exits with code 0.
+**No photo:** check Microsoft photo availability, delegated/app permission, valid image type and limits, FAL storage and logs. A null photo result can remove the local avatar; a delegated transport/provider failure can also yield null. See :ref:`lex-security-operationalsafeguards`.
+
+**No mail:** verify recipients, valid sender, transport and issue/notify conditions. Inspect the audit row even if the CLI exits with code 0.
 
 **Another run active:** check the scheduler and locking provider; do not start overlapping writes. See :ref:`lex-operations-reports`.

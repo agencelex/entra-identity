@@ -8,7 +8,7 @@ For Microsoft Sudo reauthentication, the extension requires a fresh ``auth_time`
 #. Open the app registration's **Token configuration**.
 #. Select **Add optional claim**, choose **ID** as the token type, select ``auth_time`` and add it. If the portal does not offer it, use the app manifest's ID-token optional claims configuration, preserving any existing entries; review Microsoft’s `optional claims guide <https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims>`__.
 #. Keep the normal tenant ID (``tid``), object ID (``oid``) and application role (``roles``) claims available through tenant-specific authentication and assignments. Do not use email as an identity key. Do not confuse an application role with a directory administrator role or a group claim.
-#. Sign in afresh with an assigned test user. Trigger native TYPO3 Sudo and choose **Verify with Microsoft**. The Sudo flow requests ``prompt=login`` and ``max_age=0``; a missing or stale ``auth_time`` fails verification.
+#. Sign in afresh with an assigned test user. Trigger native TYPO3 Sudo and choose **Verify with Microsoft**. The Sudo flow requests ``prompt=login`` with ``openid profile`` scopes; a missing or stale ``auth_time`` fails verification. The Community flow deliberately omits ``max_age=0``: some Microsoft responses observed during integration testing expired immediately with that parameter.
 #. Verify the result using the TYPO3 Sudo decision log rather than dumping the raw ID token. Test with the actual tenant/federation and browser configuration.
 
 A successful Microsoft reauthentication is not a guarantee of a new MFA prompt; Microsoft determines authentication methods and applicable policies.

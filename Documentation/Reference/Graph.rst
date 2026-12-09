@@ -31,7 +31,7 @@ The Community service calls Microsoft public-cloud endpoints. App-only authentic
       - Direct user members with requested user fields; no recursive expansion.
     * - ``GET /users/{id}/photo/$value``
       - User.Read.All (application)
-      - Read photo; Microsoft also lists ProfilePhoto.Read.All for photo-only access.
+      - Read photo. Microsoft lists ProfilePhoto.Read.All as the least-privileged photo-specific grant; User.Read.All already required for this directory job also authorizes the read.
 
 
 Microsoft API references: `Get servicePrincipal <https://learn.microsoft.com/en-us/graph/api/serviceprincipal-get>`__, `List appRoleAssignedTo <https://learn.microsoft.com/en-us/graph/api/serviceprincipal-list-approleassignedto>`__, `Get user <https://learn.microsoft.com/en-us/graph/api/user-get>`__, `List group members <https://learn.microsoft.com/en-us/graph/api/group-list-members>`__, `Get profilePhoto <https://learn.microsoft.com/en-us/graph/api/profilephoto-get>`__ and `Graph permissions <https://learn.microsoft.com/en-us/graph/permissions-reference>`__. Review endpoint permission tables and tenant-specific restrictions before granting consent. See :ref:`lex-microsoftentrasetup-apipermissions`.

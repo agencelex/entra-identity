@@ -3,7 +3,7 @@
 Support and contributing
 ========================
 
-For integration assistance and Premium inquiries, `contact Agence Lex <https://www.agencelex.com/contact>`__. For a Community bug, use the repository's issue tracker when available. Include TYPO3/PHP version, extension version, reproduction steps and sanitized diagnostics. Do not publish secrets, identity details, tokens, session identifiers or exploit details in a public issue.
+For integration assistance and Premium inquiries, `contact Agence Lex <https://www.agencelex.com/contact>`__. For a Community bug, use the `repository issue tracker <https://github.com/agencelex/entra-identity/issues>`__ when available. Include TYPO3/PHP version, extension version, reproduction steps and sanitized diagnostics. Do not publish secrets, identity details, tokens, session identifiers or exploit details in a public issue.
 
 For suspected security vulnerabilities, contact ``contact@agencelex.com`` privately with a minimal sanitized description and affected version; agree on disclosure coordination before publishing details. Do not test against systems you do not control.
 

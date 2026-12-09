@@ -12,7 +12,7 @@ Configure Sudo Mode
   ``redirect_uri`` parameter of the authorization request in a test environment.
 * In **Token configuration**, configure the ID-token optional claim
   ``auth_time``. A missing or insufficiently fresh claim is rejected. The flow
-  requests ``prompt=login`` and ``max_age=0``; verify the actual response in
+  requests ``prompt=login`` with ``openid profile`` scopes; verify the actual response in
   your tenant and federation setup before rollout. The ID token must also
   contain the app's recognized roles, tenant ID, object ID and nonce.
 * The current implementation uses the Microsoft public cloud v2.0 OIDC
@@ -34,8 +34,11 @@ Configure Sudo Mode
   linked, protected accounts, switched-user sessions, the Install Tool password
   and the ``native`` strategy are never affected. Use ``refuse`` once the
   Microsoft sign-in has been validated and every linked account is expected to
-  sign in through Microsoft; a linked administrator who must keep a local
-  password should be listed as a protected account.
+  sign in through Microsoft. Prefer a dedicated unlinked recovery administrator.
+  Do not add ordinary linked administrators to the protected list merely to
+  retain local Sudo: protected accounts are also shielded from directory
+  deactivation and synchronized privilege removal. If an exception is
+  required, review those consequences.
 
 A linked account alone does not prove Microsoft session origin. Start a fresh Microsoft backend session after configuration changes. See :ref:`lex-microsoftentrasetup-tokenconfiguration`.
 

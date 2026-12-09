@@ -35,6 +35,6 @@ Review the permission type and tenant impact with the security team before grant
       - Read direct group membership; required when expanding assigned groups.
 
 
-Application permissions are not requested by the interactive scope array. The job requests ``https://graph.microsoft.com/.default``. No extra Graph grant is required specifically for Community's Sudo flow. The ``User.Read.All`` grant already covers user photo retrieval; do not add a redundant photo permission merely because it is available. Special group types such as hidden membership require separate review; do not automatically broaden consent.
+Application permissions are not requested by the interactive scope array. The job requests ``https://graph.microsoft.com/.default``. No extra Graph grant is required specifically for Community's Sudo flow. The ``User.Read.All`` grant already covers user photo retrieval; do not add a redundant photo permission merely because it is available. Microsoft lists ``ProfilePhoto.Read.All`` as the least-privileged permission for the photo endpoint itself, but the existing user-read grants cover the calls made here. For hidden-membership groups Microsoft requires ``Member.Read.Hidden`` in addition to group membership access; exclude such groups unless their use and extra consent are explicitly reviewed and qualified.
 
 Official API references are linked in :ref:`lex-reference-graph`. For Premium, evaluate its own permission and policy requirements separately; this table describes Community.

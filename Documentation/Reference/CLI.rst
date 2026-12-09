@@ -23,10 +23,10 @@ Command: ``lex-entra-identity:sync-backend-users``. Invoke using the TYPO3 CLI i
       - Apply enabled account operations, including explicit disabled-user handling.
     * - ``--disable-missing``
       - Off
-      - Permit missing/invalid-role disable phase when apply and setting allow.
+      - Preview missing/invalid-role disables in audit when setting allows; apply writes them.
     * - ``--disable-unlinked``
       - Off
-      - Migration-only; requires apply, setting and protected account configuration.
+      - Migration-only; setting and configured protected identifiers required. Audit projects disables; apply writes them.
     * - ``--notify``
       - Off
       - Force report email subject to mail configuration and recipients.
